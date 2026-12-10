@@ -107,9 +107,11 @@ grant execute on function join_wedding(text, text, text, text) to authenticated;
 drop policy if exists "see own membership" on members;
 create policy "see own membership" on members for select to authenticated
   using (lower(email) = lower(auth.jwt() ->> 'email') or my_role() = 'owner');
--- The bride approves, changes or removes people.
+-- The bride approves, invites by email, changes or removes people.
 drop policy if exists "owner changes members" on members;
 drop policy if exists "owner removes members" on members;
+drop policy if exists "owner adds members" on members;
+create policy "owner adds members" on members for insert to authenticated with check (my_role() = 'owner');
 create policy "owner changes members" on members for update to authenticated using (my_role() = 'owner') with check (my_role() = 'owner');
 create policy "owner removes members" on members for delete to authenticated using (my_role() = 'owner');
 
