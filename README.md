@@ -1,6 +1,8 @@
 # Wedding 101
 
-A wedding planner that installs on your phone: countdown, month-by-month checklist, budget & expense log with payment due dates, guests (RSVPs, addresses, seating, gifts & thank-yous), vendors, inspiration board for TikTok / Instagram / website links, lists (music, photo shot list, emergency kit, packing), notes, a wedding party page, day-of schedule, search across everything, and backup / restore.
+A wedding planner that installs on your phone: countdown, venues & times, month-by-month checklist with deadlines (wedding, honeymoon, new home), budget & expenses with deposit + instalment payment plans, guests (RSVPs, addresses, gifts & thank-yous) and a seating plan, vendors, inspiration board for TikTok / Instagram / website links, pre-wedding shoot, music, honeymoon, house renovation, door & thank-you gifts, documents (emcee script, contracts, files), lists, notes, a bridal & groom party page (with a preview of what the party sees), a detailed day-of run sheet, Be still (daily verse, prayer, journal), search, backup / restore, and Excel import/export for every section (`wedding-101-template.xlsx`).
+
+Uploaded documents are kept on the device that uploaded them (not in backups or the cloud). Save a link (e.g. Google Drive) to share a file with the wedding party.
 
 - Hosted on GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
 - Install on a phone: open the site in Safari (iPhone) → Share → Add to Home Screen, or Chrome (Android) → ⋮ → Add to Home screen.
