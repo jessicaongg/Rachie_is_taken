@@ -9,6 +9,9 @@
 :root{--bn:0px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}body.has-wall{background:transparent}
+#wall{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center}#wall::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--fade,.75)}
+.wallprev{width:100%;max-width:320px;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
 h2{font-size:clamp(30px,4vw,40px);margin-bottom:6px}h3{font-size:24px;margin:28px 0 8px}
@@ -359,6 +362,12 @@ function detailFields(which){const f={names:F('Your names',`<input data-s="names
 function settings(){return `<h2>Settings</h2><p class="lead">The basics behind everything else. Changes save as you go.</p>
 <h3>Wedding details</h3><div class="form"><div class="two">${detailFields(['names','date','budget','cur'])}</div></div>
 <h3>Budget categories</h3><p class="lead">How you plan to split the budget. Expenses you log are added up against these.</p>${catEditor()}
+<h3>Wallpaper</h3><p class="lead">Decorate the app with a photo you love: an engagement shot, flowers, your venue.</p>
+<div class="form">${S.wall&&S.wall.img?`<img class="wallprev" src="${esc(S.wall.img)}" alt="Current wallpaper">`:''}
+<label class="f"><span>${S.wall&&S.wall.img?'Choose a different photo':'Choose a photo'}</span><input type="file" id="wallFile" accept="image/*"></label>
+${S.wall&&S.wall.img?`<label class="f"><span>Show it</span><select id="wallWhere"><option value="home" ${S.wall.where==='home'?'selected':''}>At the top of the Home page</option><option value="all" ${S.wall.where==='all'?'selected':''}>Softly behind every page</option></select></label>
+<label class="f"><span>Softness (more = easier to read)</span><input type="range" id="wallFade" min="30" max="92" value="${Math.round((S.wall.fade??.72)*100)}" style="padding:0;min-height:44px"></label>
+<p style="margin:0"><button class="ghost" id="wallOff">Remove wallpaper</button></p>`:''}</div>
 <h3>Backup</h3><p class="lead">Download everything as one file now and then, so nothing is ever lost.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="bak">Download backup</button><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer;min-height:44px">Restore from backup<input type="file" id="restore" accept="application/json,.json" hidden></label></p>
 <h3>Start-up guide</h3><p><button class="ghost" id="rerun">Go through the setup steps again</button></p>
 ${sb?`<h3>Account</h3><p class="note">Signed in as ${esc(me)}</p><button class="ghost" id="signOut">Sign out</button>`:''}`}
@@ -372,7 +381,13 @@ return `<header class="mini"><b>Wedding 101</b><span>Setup · step ${sstep} of 3
 <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:24px">${sstep>1?'<button class="ghost" id="sBack">Back</button>':''}<button id="sNext">${sstep<3?'Next':'Start planning'}</button></p>
 <p><button class="x" id="sSkip" style="padding-inline:0">Skip setup for now</button></p></main><div class="status" id="st"></div>`}
 const V={home,checklist,budget,guests,vendors,inspo,lists,notes,party,peace,day,settings};
-function render(){const f=document.activeElement&&document.activeElement.id;
+function applyWall(){const w=S&&S.wall&&S.wall.img&&role==='owner'&&ready&&S.setupDone?S.wall:null,all=w&&w.where==='all';let el=$('#wall');
+if(!all){if(el)el.remove();document.body.classList.remove('has-wall');return}
+if(!el){el=document.createElement('div');el.id='wall';el.setAttribute('aria-hidden','true');document.body.prepend(el)}
+if(el.dataset.k!==String(w.img.length)+w.img.slice(-24)){el.style.backgroundImage=`url("${w.img}")`;el.dataset.k=String(w.img.length)+w.img.slice(-24)}
+el.style.setProperty('--fade',w.fade??.72);document.body.classList.add('has-wall')}
+const heroBg=()=>{const w=S.wall;if(!w||!w.img||w.where!=='home')return'';const a=Math.round((w.fade??.72)*100);return ` style="background:linear-gradient(color-mix(in srgb,var(--band) ${a}%,transparent),color-mix(in srgb,var(--band) ${a}%,transparent)),url('${w.img}') center/cover"`};
+function render(){setTimeout(applyWall,0);const f=document.activeElement&&document.activeElement.id;
 if(!ready){$('#app').innerHTML='<p style="padding:40px;text-align:center">Loading your wedding planner…</p>';return}
 if(role==='none'){$('#app').innerHTML=`<header class="hero"><div class="inv"><h1 class="names">Join the wedding party</h1><div class="date">Signed in as ${esc(me)}</div></div></header><main style="margin-top:40px"><p class="lead">Tell the couple who you are. They'll approve you and you'll see the wedding party page.</p><form class="form" id="join"><label>Your name<input name="nm" required autocomplete="name"></label><label>Phone<input name="ph" type="tel" autocomplete="tel"></label><label>Outfit size (optional)<input name="sz"></label><label>Invite code<input name="code" value="${esc(joinCode)}" required></label><button>Ask to join</button></form><button class="ghost" id="signOut">Sign out</button></main><div class="status" id="st"></div>`;if(msg)status(msg,true);return}
 if(role==='pending'){$('#app').innerHTML=`<header class="hero"><div class="inv"><h1 class="names">Almost there${myName?', '+esc(myName):''}</h1><div class="date">Waiting for the couple to approve you</div></div></header><main style="margin-top:40px"><p class="lead">You'll see the wedding party page as soon as you're approved. Check back soon.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button id="recheck">Check again</button><button class="ghost" id="signOut">Sign out</button></p></main><div class="status" id="st"></div>`;return}
@@ -382,7 +397,7 @@ const td=S.tasks.filter(t=>t.done).length,spent=committed(),dl=daysLeft();
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',checklist:'<path d="M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>',budget:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/>',guests:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'};
 const MAIN=['home','checklist','budget','guests'],MORE=[['vendors','Vendors','Quotes, contacts, bookings'],['inspo','Inspiration','Saved reels, pins & sites'],['lists','Lists','Songs, shot list, packing'],['notes','Notes','Licence, honeymoon, contacts'],['party','Wedding party','Invites, announcements'],['peace','Be still','Breathe, pray, journal'],['day','Day-of','The schedule on the day'],['settings','Settings','Names, date, budget, backup']];
 const label={home:'Home',checklist:'Checklist',budget:'Budget',guests:'Guests'};
-const head=tab==='home'?`<header class="hero"><a href="#settings" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><div class="inv">${rings(td/(S.tasks.length||1),spent/(S.budget||1))}<h1 class="names">${esc(S.names)}</h1><div class="date">${wd().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
+const head=tab==='home'?`<header class="hero"${heroBg()}><a href="#settings" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><div class="inv">${rings(td/(S.tasks.length||1),spent/(S.budget||1))}<h1 class="names">${esc(S.names)}</h1><div class="date">${wd().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
 <div class="big" style="margin-top:12px">${dl>0?dl:dl===0?'Today':'Married'}</div><div class="note">${dl>0?'days to go':dl===0?'is the day!':'congratulations'}</div>
 <div class="legend"><span><b>${Math.round(td/(S.tasks.length||1)*100)}%</b> checklist (left ring)</span><span><b>${Math.round(spent/(S.budget||1)*100)}%</b> budget used (right ring)</span></div></div></header>`:`<header class="mini"><b>${esc(S.names)}</b><span>${dl>0?dl+' days to go':dl===0?'Today!':'Married'}</span><a href="#settings" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></header>`;
 const isMore=!MAIN.includes(tab);
@@ -401,9 +416,13 @@ else if(t.dataset.li){const[a,b]=t.dataset.li.split(':');change(()=>{const i=S.l
 else if(t.id==='restore'&&t.files[0]){t.files[0].text().then(x=>{try{const d=JSON.parse(x);if(!d||!Array.isArray(d.tasks))throw 0;change(()=>{S=fix(d)});status('Backup restored. Undo if that was a mistake',true)}catch(err){status('That file is not a Wedding 101 backup',false)}})}
 else if(t.dataset.tick)change(()=>{find('tasks',t.dataset.tick).done=t.checked});
 else if(t.dataset.e){const[l,id,k]=t.dataset.e.split(':'),v=t.type==='checkbox'?t.checked:t.type==='number'?+t.value||0:t.value;change(()=>{const o=find(l,id);if(o)o[k]=v})}});
-document.addEventListener('change',async e=>{const t=e.target;if(t.name==='img'&&t.files[0]){try{setImg(await shrink(t.files[0]))}catch(x){status('That image could not be read',false)}}});
+document.addEventListener('change',async e=>{const t=e.target;
+if(t.id==='wallFile'&&t.files[0]){status('Preparing your photo…',true);try{const img=await shrink(t.files[0],1400,.72);change(()=>{S.wall={img,where:(S.wall&&S.wall.where)||'all',fade:(S.wall&&S.wall.fade)??.72}});status('Wallpaper set',false)}catch(x){status('That photo could not be read',false)}return}
+if(t.id==='wallWhere'){const v=t.value;change(()=>{S.wall.where=v});return}
+if(t.id==='wallFade'){const v=+t.value/100;change(()=>{S.wall.fade=v});return}
+if(t.name==='img'&&t.files[0]){try{setImg(await shrink(t.files[0]))}catch(x){status('That image could not be read',false)}}});
 document.addEventListener('paste',async e=>{if(!$('#prev'))return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(!it)return;e.preventDefault();try{setImg(await shrink(it.getAsFile()));status('Screenshot added',false)}catch(x){status('That image could not be read',false)}});
-document.addEventListener('input',e=>{if(e.target.id==='gq'){gq=e.target.value;render()}if(e.target.id==='q'){q=e.target.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='wallFade'&&S.wall){const v=+e.target.value/100,el=$('#wall');if(el)el.style.setProperty('--fade',v);return}if(e.target.id==='gq'){gq=e.target.value;render()}if(e.target.id==='q'){q=e.target.value;render()}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.oid){d.open?OPEN.add(d.dataset.oid):OPEN.delete(d.dataset.oid)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&more){more=false;render()}});
 document.addEventListener('click',e=>{if(e.target.id==='sheet'){more=false;render();return}const b=e.target.closest('button,[data-pf]');if(!b)return;
@@ -416,6 +435,7 @@ if(b.id==='nextV'){vOff++;render();return}
 if(b.id==='nextCalm'){calmI++;render();return}
 if(b.id==='breathBtn'){breathT?stopBreath():breathe();return}
 if(b.dataset.bm){breathMin=+b.dataset.bm;if(breathT)breathEnd=Date.now()+breathMin*6e4;document.querySelectorAll('[data-bm]').forEach(x=>x.classList.toggle('on',x===b));return}
+if(b.id==='wallOff'){change(()=>{S.wall=null});status('Wallpaper removed',true);return}
 if(b.id==='moreBtn'){more=!more;render();return}
 if(b.id==='recheck'){location.reload();return}
 if(b.id==='copyInv'){navigator.clipboard.writeText($('#invLink').value).then(()=>status('Invite link copied. Paste it in your group chat',false),()=>{$('#invLink').select();status('Copy blocked. The link is selected: copy it yourself',false)});return}
@@ -443,7 +463,7 @@ if(b.id==='split')change(()=>S.cats.forEach(c=>{const m=CATS.find(x=>x[0]===c.n)
 if(b.id==='addD')change(()=>S.day.push({id:uid(),time:'12:00',w:'New moment'}));
 if(b.id==='copyPh')navigator.clipboard.writeText(S.party.filter(p=>p.phone).map(p=>p.n+': '+p.phone).join('\n')).then(()=>status('Phone numbers copied',false),()=>status('Copy blocked',false));
 if(b.id==='copyD'){const txt=[...S.day].sort((a,b)=>a.time.localeCompare(b.time)).map(x=>x.time+'  '+x.w).join('\n');navigator.clipboard.writeText(S.names+' — '+S.date+'\n\n'+txt).then(()=>status('Schedule copied',false),()=>status('Copy blocked by the browser',false))}});
-function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.65))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
+function shrink(file,max=480,qual=.65){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',qual))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
 if(f.id==='addPost'){who=d.who.trim();try{localStorage.setItem('w101who',who)}catch(e){}if(sb){const {error}=await sb.from('posts').insert({who,body:d.text.trim()});if(error){status('Could not post: '+error.message,false);return}f.reset();loadPosts();status('Posted',false)}else change(()=>S.posts.unshift({id:uid(),who,text:d.text.trim(),at:Date.now()}))}
 if(f.id==='addPP')change(()=>S.party.push({id:uid(),n:d.n.trim(),role:d.role,phone:d.phone||'',email:d.email||'',size:'',jobs:'',paid:false}));
