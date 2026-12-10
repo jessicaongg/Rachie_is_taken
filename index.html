@@ -786,7 +786,7 @@ ${S.wall&&S.wall.img?`<label class="f"><span>Show it</span><select id="wallWhere
 <p style="margin:0"><button class="ghost" id="wallOff">Remove wallpaper</button></p>`:''}</div>
 <h3>Backup</h3><p class="lead">Download everything as one file now and then, so nothing is ever lost.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="bak">Download backup</button><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer;min-height:44px">Restore from backup<input type="file" id="restore" accept="application/json,.json" hidden></label></p>
 <h3>Start-up guide</h3><p><button class="ghost" id="rerun">Go through the setup steps again</button></p>
-${sb?`<h3>Account</h3><p class="note">Signed in as ${esc(me)}</p><button class="ghost" id="signOut">Sign out</button>`:''}`}
+${client&&me?`<h3>Account</h3><p class="note">Signed in as ${esc(me)}</p><button class="ghost" id="signOut">Sign out</button>`:''}`}
 let sstep=1;
 function setup(){const steps=[['Who and when','Start with the two of you and the big day. You can change any of this later in Settings.',`<div class="form"><div class="two">${detailFields(['names','date'])}</div></div>`],
 ['Your budget','The total you want to spend on everything, all in. A rough number is fine to start.',`<div class="form"><div class="two">${detailFields(['budget','cur'])}</div></div>`],
