@@ -4,7 +4,8 @@
 --   planner (a co-planner, e.g. the groom): the whole plan, but never the gatecrash plan or the member list.
 --   party   (bridesmaids, groomsmen): only the wedding-party page the bride chooses to share, plus announcements.
 --           Bridesmaids (bride's side) see to-dos for everyone and for the bride's side; groomsmen only everyone's and the groom's side.
---           Members on the bride's side also see the gatecrash plan, but only while the bride has switched it on.
+--           Members on the bride's side also see and edit the gatecrash plan, but only while the bride has switched it on.
+--           Each side can add its own team to-dos; the couple see them too.
 --           Members on the bride's side also share a private hen's night space that the bride herself can never read.
 --   pending (joined with the invite link, not approved yet): nothing.
 -- The only thing to edit below is the bride's email at the very bottom.
@@ -37,6 +38,18 @@ create table if not exists hens (
   created_at timestamptz not null default now()
 );
 create unique index if not exists hens_one_vote on hens (ref, author) where kind = 'vote';
+create table if not exists sidetodo (
+  id bigint generated always as identity primary key,
+  side text not null check (side in ('bride', 'groom')),
+  t text not null check (length(t) between 1 and 300),
+  who text not null default '' check (length(who) <= 80),
+  due date,
+  link text not null default '' check (length(link) <= 500),
+  done boolean not null default false,
+  by_name text not null default '' check (length(by_name) <= 80),
+  author text not null default lower(auth.jwt() ->> 'email'),
+  created_at timestamptz not null default now()
+);
 create table if not exists posts (
   id bigint generated always as identity primary key,
   who text not null check (length(who) between 1 and 80),
@@ -53,6 +66,7 @@ alter table settings enable row level security;
 alter table bridal  enable row level security;
 alter table ticks   enable row level security;
 alter table hens    enable row level security;
+alter table sidetodo enable row level security;
 
 create or replace function my_role() returns text
 language sql stable security definer set search_path = public as $$
@@ -85,6 +99,19 @@ begin
 end $$;
 revoke all on function tick_task(text, boolean, text) from public, anon;
 grant execute on function tick_task(text, boolean, text) to authenticated;
+
+-- Bridesmaids edit the gatecrash plan with the bride, but only while she has it switched on. Only she can switch it on or off.
+create or replace function save_gatecrash(d jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if pg_column_size(d) > 200000 then raise exception 'too big'; end if;
+  if my_role() = 'owner'
+     or (my_role() = 'party' and my_side() = 'bride' and exists (select 1 from bridal where id = 'main' and visible)) then
+    update bridal set data = d, updated_at = now() where id = 'main';
+  else raise exception 'not allowed'; end if;
+end $$;
+revoke all on function save_gatecrash(jsonb) from public, anon;
+grant execute on function save_gatecrash(jsonb) to authenticated;
 
 -- Called by the app when someone opens the invite link: adds them as 'pending' if the code is right.
 create or replace function join_wedding(code text, nm text, ph text, sz text) returns text
@@ -156,6 +183,21 @@ create policy "members read ticks" on ticks for select to authenticated
   using (scope = 'all' and my_role() is not null
       or scope in ('bride', 'groom') and (my_role() in ('owner', 'planner') or (my_role() = 'party' and my_side() = scope))
       or scope = 'gc' and (my_role() = 'owner' or (my_role() = 'party' and my_side() = 'bride')));
+
+-- Team to-dos the wedding party add themselves: each side sees, adds, ticks and deletes its own; the couple see all.
+drop policy if exists "side todo read"   on sidetodo;
+drop policy if exists "side todo add"    on sidetodo;
+drop policy if exists "side todo change" on sidetodo;
+drop policy if exists "side todo remove" on sidetodo;
+create policy "side todo read"   on sidetodo for select to authenticated
+  using (my_role() in ('owner', 'planner') or (my_role() = 'party' and side = my_side()));
+create policy "side todo add"    on sidetodo for insert to authenticated
+  with check ((my_role() in ('owner', 'planner') or (my_role() = 'party' and side = my_side())) and author = lower(auth.jwt() ->> 'email'));
+create policy "side todo change" on sidetodo for update to authenticated
+  using (my_role() in ('owner', 'planner') or (my_role() = 'party' and side = my_side()))
+  with check (my_role() in ('owner', 'planner') or (my_role() = 'party' and side = my_side()));
+create policy "side todo remove" on sidetodo for delete to authenticated
+  using (my_role() in ('owner', 'planner') or (my_role() = 'party' and side = my_side()));
 
 -- Hen's night: only the bride's side of the wedding party. The bride (owner) and co-planners are not let in.
 create or replace function hens_ok() returns boolean
