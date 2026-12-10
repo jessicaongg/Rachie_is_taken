@@ -1,7 +1,9 @@
 -- Wedding 101 database. Run once in Supabase: SQL Editor -> New query -> paste all -> Run.
 -- Who can do what (enforced by the database, not just the app):
---   owner   (the bride, plus any co-planner she approves): the whole plan.
---   party   (bridesmaids, groomsmen): only the wedding-party page the owner chooses to share, plus announcements.
+--   owner   (the bride only): everything, including the gatecrash plan, and who can sign in.
+--   planner (a co-planner, e.g. the groom): the whole plan, but never the gatecrash plan or the member list.
+--   party   (bridesmaids, groomsmen): only the wedding-party page the bride chooses to share, plus announcements.
+--           Members on the bride's side also see the gatecrash plan, but only while the bride has switched it on.
 --   pending (joined with the invite link, not approved yet): nothing.
 -- The only thing to edit below is the bride's email at the very bottom.
 
@@ -13,11 +15,16 @@ alter table members add column if not exists name text;
 alter table members add column if not exists phone text;
 alter table members add column if not exists size text;
 alter table members add column if not exists joined_at timestamptz not null default now();
+alter table members add column if not exists side text not null default '';
+alter table members drop constraint if exists members_side_check;
+alter table members add constraint members_side_check check (side in ('', 'bride', 'groom'));
 alter table members drop constraint if exists members_role_check;
-alter table members add constraint members_role_check check (role in ('owner', 'party', 'pending'));
+alter table members add constraint members_role_check check (role in ('owner', 'planner', 'party', 'pending'));
 create table if not exists settings (id text primary key, invite_code text not null);
 create table if not exists plan   (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
 create table if not exists shared (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
+create table if not exists bridal (id text primary key, data jsonb not null, visible boolean not null default false, updated_at timestamptz not null default now());
+create table if not exists ticks (task_id text primary key, scope text not null default 'all', done boolean not null default false, by_name text, at timestamptz not null default now());
 create table if not exists posts (
   id bigint generated always as identity primary key,
   who text not null check (length(who) between 1 and 80),
@@ -31,11 +38,35 @@ alter table plan    enable row level security;
 alter table shared  enable row level security;
 alter table posts   enable row level security;
 alter table settings enable row level security;
+alter table bridal  enable row level security;
+alter table ticks   enable row level security;
 
 create or replace function my_role() returns text
 language sql stable security definer set search_path = public as $$
   select role from members where lower(email) = lower(auth.jwt() ->> 'email') and role <> 'pending'
 $$;
+
+create or replace function my_side() returns text
+language sql stable security definer set search_path = public as $$
+  select side from members where lower(email) = lower(auth.jwt() ->> 'email') and role <> 'pending'
+$$;
+
+-- Called by the app when someone ticks a wedding-party to-do. Only tasks that are really on their page can be ticked.
+create or replace function tick_task(tid text, d boolean, nm text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r text := my_role(); sc text;
+begin
+  if r is null then raise exception 'not allowed'; end if;
+  if exists (select 1 from shared, jsonb_array_elements(coalesce(data->'ptasks', '[]')) t where shared.id = 'main' and t->>'id' = tid) then sc := 'all';
+  elsif (r = 'owner' or my_side() = 'bride')
+    and exists (select 1 from bridal, jsonb_array_elements(coalesce(data->'prep', '[]') || coalesce(data->'games', '[]')) t
+                where bridal.id = 'main' and (bridal.visible or r = 'owner') and t->>'id' = tid) then sc := 'bride';
+  else raise exception 'no such task'; end if;
+  insert into ticks (task_id, scope, done, by_name, at) values (tid, sc, d, left(nm, 80), now())
+  on conflict (task_id) do update set done = excluded.done, by_name = excluded.by_name, at = now(), scope = excluded.scope;
+end $$;
+revoke all on function tick_task(text, boolean, text) from public, anon;
+grant execute on function tick_task(text, boolean, text) to authenticated;
 
 -- Called by the app when someone opens the invite link: adds them as 'pending' if the code is right.
 create or replace function join_wedding(code text, nm text, ph text, sz text) returns text
@@ -76,17 +107,32 @@ create policy "owner changes settings" on settings for update to authenticated u
 drop policy if exists "owner reads plan"   on plan;
 drop policy if exists "owner adds plan"    on plan;
 drop policy if exists "owner changes plan" on plan;
-create policy "owner reads plan"   on plan for select to authenticated using (my_role() = 'owner');
-create policy "owner adds plan"    on plan for insert to authenticated with check (my_role() = 'owner');
-create policy "owner changes plan" on plan for update to authenticated using (my_role() = 'owner') with check (my_role() = 'owner');
+create policy "owner reads plan"   on plan for select to authenticated using (my_role() in ('owner', 'planner'));
+create policy "owner adds plan"    on plan for insert to authenticated with check (my_role() in ('owner', 'planner'));
+create policy "owner changes plan" on plan for update to authenticated using (my_role() in ('owner', 'planner')) with check (my_role() in ('owner', 'planner'));
 
 -- The wedding-party page: everyone on the list reads it, only owners write it.
 drop policy if exists "members read shared" on shared;
 drop policy if exists "owner adds shared"   on shared;
 drop policy if exists "owner changes shared" on shared;
 create policy "members read shared"  on shared for select to authenticated using (my_role() is not null);
-create policy "owner adds shared"    on shared for insert to authenticated with check (my_role() = 'owner');
-create policy "owner changes shared" on shared for update to authenticated using (my_role() = 'owner') with check (my_role() = 'owner');
+create policy "owner adds shared"    on shared for insert to authenticated with check (my_role() in ('owner', 'planner'));
+create policy "owner changes shared" on shared for update to authenticated using (my_role() in ('owner', 'planner')) with check (my_role() in ('owner', 'planner'));
+
+-- The gatecrash plan: only the bride writes it. The bride's side reads it only while she has it switched on.
+-- Co-planners (the groom) and the groom's side can never read it.
+drop policy if exists "bride side reads bridal" on bridal;
+drop policy if exists "bride adds bridal"       on bridal;
+drop policy if exists "bride changes bridal"    on bridal;
+create policy "bride side reads bridal" on bridal for select to authenticated
+  using (my_role() = 'owner' or (my_role() = 'party' and my_side() = 'bride' and visible));
+create policy "bride adds bridal"    on bridal for insert to authenticated with check (my_role() = 'owner');
+create policy "bride changes bridal" on bridal for update to authenticated using (my_role() = 'owner') with check (my_role() = 'owner');
+
+-- To-do ticks: everyone on the list sees ticks for shared to-dos; gatecrash ticks only the bride's side. Written only through tick_task().
+drop policy if exists "members read ticks" on ticks;
+create policy "members read ticks" on ticks for select to authenticated
+  using (my_role() is not null and (scope = 'all' or my_role() = 'owner' or (my_role() = 'party' and my_side() = 'bride')));
 
 -- Announcements: everyone on the list reads and posts; you can delete your own, owners can delete any.
 drop policy if exists "members read posts"  on posts;

@@ -1,8 +1,10 @@
 # Wedding 101
 
-A wedding planner that installs on your phone: countdown, venues & times, month-by-month checklist with deadlines (wedding, honeymoon, new home), budget & expenses with deposit + instalment payment plans, guests (RSVPs, addresses, gifts & thank-yous) and a seating plan, vendors, inspiration board for TikTok / Instagram / website links, pre-wedding shoot, music, honeymoon, house renovation, door & thank-you gifts, documents (emcee script, contracts, files), lists, notes, a bridal & groom party page (with a preview of what the party sees), a detailed day-of run sheet, Be still (daily verse, prayer, journal), search, backup / restore, and Excel import/export for every section (`wedding-101-template.xlsx`).
+A wedding planner that installs on your phone: countdown, venues & times, month-by-month checklist with deadlines (wedding, honeymoon, new home), budget & expenses with deposit + instalment payment plans, guests (RSVPs, addresses, gifts & thank-yous) and a seating plan, vendors, inspiration board for TikTok / Instagram / website links, pre-wedding shoot, music, honeymoon, house renovation, door & thank-you gifts, documents (emcee script, contracts, files), lists, notes, a bridal & groom party page (to-do checklist, outfit board, previews of the bride's-side and groom's-side views), a gatecrash plan only the bride and her bridesmaids can see, a Memories photo album, a detailed day-of run sheet, Be still (daily verse, prayer, journal), search, backup / restore, and Excel import/export for every section (`wedding-101-template.xlsx`).
 
-Uploaded documents are kept on the device that uploaded them (not in backups or the cloud). Save a link (e.g. Google Drive) to share a file with the wedding party.
+Who sees what once sign-in is on: the bride (owner) sees everything; a co-planner such as the groom (planner) sees the whole plan except the gatecrash; bridesmaids and groomsmen see only their page, and the bride's side also sees the gatecrash while the bride has it switched on. The database enforces this (see `supabase-setup.sql`).
+
+Uploaded documents and Memories photos are kept on the device that uploaded them (not in backups or the cloud). Save a link (e.g. Google Drive) to share a file with the wedding party.
 
 - Hosted on GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
 - Install on a phone: open the site in Safari (iPhone) → Share → Add to Home Screen, or Chrome (Android) → ⋮ → Add to Home screen.
