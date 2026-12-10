@@ -67,6 +67,9 @@ button.x{background:transparent;color:var(--mute);padding:8px 10px;min-width:44p
 /* navigation */
 .mini{background:var(--band);color:var(--ink);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) max(5vw,16px) 12px;display:flex;align-items:baseline;gap:12px;position:sticky;top:0;z-index:7}
 .mini b{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gear{color:inherit;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -8px -10px 0;flex:none}.gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}
+.hero{position:relative}.hero>.gear{position:absolute;top:calc(8px + env(safe-area-inset-top));right:max(3vw,8px);margin:0;color:var(--mute)}
+.mini{align-items:center}
 .mini span{font-size:14px;white-space:nowrap;opacity:.9}
 .hero{padding-top:calc(clamp(24px,4vw,48px) + env(safe-area-inset-top))}
 .bnav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:9}
@@ -93,6 +96,7 @@ details.item[open]>summary::after{transform:rotate(-135deg)}
 .pill{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--blush);white-space:nowrap}.pill.ok{background:var(--wine);color:#fbf3e6}.pill.late{background:var(--warn);color:#fff}
 .edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;padding:4px 2px 16px}
 .f span{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}.f.ck{display:flex;gap:8px;align-items:center;min-height:44px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 112px 44px;gap:8px;align-items:center;padding:4px 0}
 .edit-foot{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 details.add{margin-bottom:16px}details.add>summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--wine);color:#fbf3e6;cursor:pointer}
 details.add>summary::-webkit-details-marker{display:none}details.add[open]>summary{background:transparent;color:var(--acc);border:1px solid var(--line)}details.add>.form{margin-top:10px}
@@ -109,7 +113,7 @@ const PH={8:'8+ months out',6:'6 months out',4:'4 months out',2:'2 months out',1
 const T=(m,list)=>list.map(t=>({id:uid(),t,m,done:false}));
 const CATS=[['Venue & catering',45],['Photo & video',12],['Attire & beauty',8],['Flowers & decor',8],['Music & entertainment',7],['Rings',3],['Stationery',2],['Cake',2],['Transport',2],['Favours & gifts',2],['Officiant & licence',1],['Buffer for surprises',8]];
 const PINCATS=['Dress & attire','Hair & makeup','Flowers','Decor & tables','Venue','Cake & food','Music','Photo ideas','Stationery','Other'];
-function seed(){return{v:1,saved:0,names:'Partner 1 & Partner 2',date:'2027-08-14',budget:30000,cur:'$',
+function seed(){return{v:1,saved:0,names:'Kevin & Rachel',date:'2027-08-14',budget:30000,cur:'$',
 tasks:[...T(8,['Agree on total budget and top 3 priorities','Draft the guest list (must-invite vs nice-to-have)','Book the venue','Book officiant','Book photographer','Decide on a planner or day-of coordinator','Start a wedding website']),
 ...T(6,['Send save-the-dates','Book caterer (if not included with venue)','Book band or DJ','Book florist','Shop for wedding dress / attire','Reserve hotel room block for guests','Book hair & makeup','Set up gift registry']),
 ...T(4,['Order invitations','Book rentals (chairs, linens, lighting)','Order the cake','Plan honeymoon and check passports','Book transport','Choose wedding party outfits','Buy wedding rings']),
@@ -127,6 +131,7 @@ function fix(S){S.party=S.party||[];S.posts=S.posts||[];S.share=S.share||{date:t
 if(!S.exp){S.exp=[];S.cats.forEach(c=>{if(+c.act>0)S.exp.push({id:uid(),date:'',item:'Earlier spending',cat:c.id,ven:'',amt:+c.act,st:c.paid?'Paid':'Due',due:'',who:''})})}
 if(!S.lists)S.lists=[['Music: must play',['First dance song','Walking down the aisle','Last song of the night']],['Music: do not play',[]],['Photo shot list',['Getting ready details (dress, rings, shoes)','First look','Couple with each set of parents','Whole wedding party','Grandparents','Ring exchange close-up','First dance','Cake cutting','Send-off']],['Emergency kit',['Safety pins & sewing kit','Stain remover pen','Painkillers & plasters','Tissues & blotting papers','Phone charger','Snacks & water','Spare earring backs','Deodorant & mints']],['Bring on the day',['Rings','Vows','Marriage licence & ID','Vendor tip envelopes','Guest book & pens','Cake knife','Decorations & signage']],['Honeymoon packing',['Passports','Travel insurance','Adapters','Medications']]].map(([name,it])=>({id:uid(),name,items:it.map(t=>({id:uid(),t,done:false}))}));
 if(!S.notes)S.notes=[['Marriage licence','Where to apply, documents needed, deadline, appointment date…'],['Ceremony','Officiant, readings, order of ceremony, vows…'],['Guest accommodation','Hotel block, booking code, cut-off date, shuttle times…'],['Honeymoon','Flights, hotels, confirmation numbers…'],['Key contacts','Venue coordinator, planner, family point people…'],['Decisions made','Colours, theme, things we agreed…']].map(([title,ph])=>({id:uid(),title,body:'',ph}));
+if(S.names==='Partner 1 & Partner 2')S.names='Kevin & Rachel';if(S.setupDone==null)S.setupDone=false;
 S.guests.forEach(g=>{for(const k of ['phone','addr','table','gift'])if(g[k]==null)g[k]='';if(g.thanked==null)g.thanked=false});return S}
 fix(S);
 const CLOUD=!!(window.WEDDING_CONFIG&&window.WEDDING_CONFIG.supabaseUrl&&window.WEDDING_CONFIG.loginOn!==false);let ready=!CLOUD,role='owner',me='',SV=null,RP=[],client=null,MB=[],inviteCode='',myName='';
@@ -173,7 +178,7 @@ ${P.length?`<h3>The party</h3>`+P.map(p=>`<div class="pin" style="padding:14px">
 ${D.length?`<h3>On the day</h3><div class="sched">${D.map(x=>`<div class="t" style="font-family:'Cormorant Garamond',serif;font-size:22px">${esc(x.time)}</div><div>${esc(x.w)}</div><span></span>`).join('')}</div>`:''}
 <p style="margin-top:32px"><button class="ghost" id="signOut">Sign out</button></p></main><div class="status" id="st"></div>`}
 function status(t,u){msg=t;const el=$('#st');if(el)el.innerHTML=t?esc(t)+(u&&hist.length?' <button id="undo">Undo</button>':(hist.length?' <button id="undo">Undo</button>':'')):'';clearTimeout(status.h);if(!u)status.h=setTimeout(()=>{msg='';if($('#st'))$('#st').innerHTML=''},3000)}
-const tabs=[['home','Home'],['checklist','Checklist'],['budget','Budget & expenses'],['guests','Guests'],['vendors','Vendors'],['inspo','Inspiration'],['lists','Lists'],['notes','Notes'],['party','Wedding party'],['day','Day-of']];
+const tabs=[['home','Home'],['checklist','Checklist'],['budget','Budget & expenses'],['guests','Guests'],['vendors','Vendors'],['inspo','Inspiration'],['lists','Lists'],['notes','Notes'],['party','Wedding party'],['day','Day-of'],['settings','Settings']];
 const OPEN=new Set();let more=false;
 const F=(l,h)=>`<label class="f"><span>${l}</span>${h}</label>`;
 const IN=(path,v,x='')=>`<input data-e="${path}" value="${esc(v)}" ${x}>`;
@@ -198,12 +203,7 @@ return `<input type="search" id="q" placeholder="Search everything: guests, vend
 <form class="form quick" id="addQ"><input name="u" type="url" placeholder="Paste a link"><input name="note" placeholder="Note, e.g. love this bouquet (sorts it for you)">${imgField()}<button>Save idea</button></form>
 <h2>Next up</h2><p class="lead">The oldest unfinished steps first. Tick them off here or in the Checklist.</p>
 ${next.length?next.map(taskRow).join(''):'<div class="empty">Everything is done. Enjoy it!</div>'}
-<h3>Wedding details</h3><div class="form"><div class="two">
-<label>Your names<input data-s="names" value="${esc(S.names)}"></label>
-<label>Wedding date<input type="date" data-s="date" value="${esc(S.date)}"></label>
-<label>Total budget<input type="number" inputmode="decimal" data-s="budget" value="${esc(S.budget)}"></label>
-<label>Currency symbol<input data-s="cur" value="${esc(S.cur)}" maxlength="3"></label></div></div><h3>Backup</h3><p class="lead">Download everything as one file now and then, so nothing is ever lost.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="bak">Download backup</button><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup<input type="file" id="restore" accept="application/json,.json" hidden></label></p>
-${sb?`<p class="note">Signed in as ${esc(me)} · <button class="ghost" id="signOut">Sign out</button></p>`:''}`}
+`}
 function taskRow(t){const d=dueOf(t.m),late=!t.done&&d<today();return `<div class="task ${t.done?'done':''}"><input type="checkbox" id="t${t.id}" data-tick="${t.id}" ${t.done?'checked':''}><label for="t${t.id}">${esc(t.t)}</label><span class="due ${late?'late':''}">${late?'Overdue · ':''}${t.m===0?'On the day':'by '+fmtD(d)}</span><button class="x" data-del="tasks:${t.id}" aria-label="Delete">×</button></div>`}
 function checklist(){const ms=[...new Set(S.tasks.map(t=>t.m))].sort((a,b)=>b-a);const td=S.tasks.filter(t=>t.done).length;
 return `<h2>Checklist</h2><p class="lead">${td} of ${S.tasks.length} done. Due dates count back from your wedding date. Change the date on Overview and they all move.</p>
@@ -219,10 +219,8 @@ ${ADD('add-x','Add an expense or payment',`<form class="form" id="addX"><div cla
 <h3>All expenses</h3><div class="chips">${['All',...S.cats.map(c=>c.id)].map(c=>`<button class="chip ${expF===c?'on':''}" data-xf="${c}">${c==='All'?'All':esc(cn(c))}</button>`).join('')}</div>
 ${list.length?list.map(e=>{const P='exp:'+e.id+':',late=e.st==='Due'&&e.due&&pd(e.due)<today();return ITEM('x'+e.id,`<span class="sm"><b>${esc(e.item)}</b><small>${[cn(e.cat),e.st==='Paid'?(e.date&&fmtD(pd(e.date))):(e.due?'due '+fmtD(pd(e.due)):'no due date'),e.ven,e.who&&'paid by '+e.who].filter(Boolean).map(esc).join(' · ')}</small></span><span class="amt">${money(e.amt)}</span><span class="pill ${e.st==='Paid'?'ok':late?'late':''}">${e.st==='Paid'?'Paid':late?'Overdue':'To pay'}</span>`,
 F('What for',IN(P+'item',e.item))+F('Amount',IN(P+'amt',e.amt,'type="number" step="0.01" inputmode="decimal"'))+F('Category',catSel(e.cat,`data-e="${P}cat"`))+F('Status',SEL(P+'st',[['Paid','Paid'],['Due','Still to pay']],e.st))+(e.st==='Paid'?F('Date paid',IN(P+'date',e.date,'type="date"')):F('Due date',IN(P+'due',e.due,'type="date"')))+F('Vendor',IN(P+'ven',e.ven))+F('Paid by',IN(P+'who',e.who)),'exp:'+e.id,e.st==='Due'?`<button data-paid="${e.id}">Mark paid</button>`:'')}).join('')+`<p class="note">Showing ${list.length} · total ${money(list.reduce((s,e)=>s+(+e.amt||0),0))}</p>`:'<div class="empty">No expenses yet.</div>'}
-<h3>Budget by category</h3><p class="lead">Spent fills in from the expenses above. Planned amounts start from a typical split.</p>
-<div class="row note"><span class="w">Category</span><span>Planned</span><span>Spent + owed</span><span class="s" style="width:44px"></span></div>
-${S.cats.map(c=>{const sp=sumX(e=>e.cat===c.id),p=sp/((+c.est)||1);return `<div class="row"><input class="w" data-e="cats:${c.id}:n" value="${esc(c.n)}" aria-label="Category"><input type="number" inputmode="decimal" data-e="cats:${c.id}:est" value="${esc(c.est)}" aria-label="Planned"><span style="text-align:right;white-space:nowrap">${money(sp)}</span><button class="x s" data-del="cats:${c.id}" aria-label="Delete">×</button><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(p,1)*100}%"></i></div></div>`}).join('')}
-<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button id="addCat">Add category</button><button class="ghost" id="split">Reset planned to typical split</button></p>`}
+<h3>Budget by category</h3><p class="lead">Spending adds up from the expenses above. <a href="#settings" style="color:var(--acc)">Change planned amounts in Settings</a>.</p>
+${S.cats.map(c=>{const sp=sumX(e=>e.cat===c.id),p=sp/((+c.est)||1);return `<div class="row"><span class="w">${esc(c.n)}</span><span class="amt" style="flex:0 0 auto">${money(sp)} <span class="note">of ${money(c.est)}</span></span><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(p,1)*100}%"></i></div></div>`}).join('')}`}
 function guests(){const heads=S.guests.reduce((s,g)=>s+1+(g.plus?1:0),0),c=k=>S.guests.filter(g=>g.rsvp===k).length,sd=side(),list=S.guests.filter(g=>!gq||(g.n+' '+g.table+' '+g.addr).toLowerCase().includes(gq.toLowerCase()));
 const gifts=S.guests.filter(g=>g.gift),tables={};S.guests.filter(g=>g.rsvp==='Yes'&&g.table).forEach(g=>{(tables[g.table]=tables[g.table]||[]).push(g)});
 return `<h2>Guests</h2><p class="lead">${S.guests.length} invitations · ${heads} people with plus-ones · ${c('Yes')} yes · ${c('No')} no · ${c('Invited')} waiting · ${gifts.filter(g=>g.thanked).length} of ${gifts.length} thank-yous sent</p>
@@ -280,19 +278,40 @@ S.tasks.forEach(k=>{if(hit(k.t))R.push(['Checklist',k.t+(k.done?' ✓':''),'chec
 S.party.forEach(p=>{if(hit(p.n)||hit(p.jobs))R.push(['Wedding party',p.n+' · '+p.role,'party'])});
 S.pins.forEach(p=>{if(hit(p.note)||hit(p.cat))R.push(['Idea',p.cat+': '+p.note,'inspo'])});
 return R.length?`<div style="margin-bottom:8px">${R.slice(0,30).map(([k,txt,tb])=>`<a href="#${tb}" class="task" style="text-decoration:none;color:inherit"><span class="tag">${k}</span><span style="flex:1">${esc(txt)}</span></a>`).join('')}${R.length>30?`<p class="note">${R.length-30} more. Type more letters to narrow it down.</p>`:''}</div>`:`<p class="note">Nothing matches "${esc(q)}".</p>`}
-const V={home,checklist,budget,guests,vendors,inspo,lists,notes,party,day};
+function catEditor(){const tot=S.cats.reduce((s,c)=>s+(+c.est||0),0),diff=S.budget-tot;
+return `<p class="note" style="margin:0 0 6px">Planned total ${money(tot)} of ${money(S.budget)} · <b style="color:${diff<0?'var(--warn)':'inherit'}">${diff<0?money(-diff)+' over':money(diff)+' not yet allocated'}</b></p>
+${S.cats.map(c=>`<div class="crow"><input data-e="cats:${c.id}:n" value="${esc(c.n)}" aria-label="Category name"><input type="number" inputmode="decimal" data-e="cats:${c.id}:est" value="${esc(c.est)}" aria-label="Planned amount for ${esc(c.n)}"><button class="x" data-del="cats:${c.id}" aria-label="Delete ${esc(c.n)}">×</button></div>`).join('')}
+<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="ghost" id="addCat">Add category</button><button class="ghost" id="split">Fill in a typical split of my budget</button></p>`}
+function detailFields(which){const f={names:F('Your names',`<input data-s="names" value="${esc(S.names)}" placeholder="e.g. Rachie & Tom">`),date:F('Wedding date',`<input type="date" data-s="date" value="${esc(S.date)}">`),budget:F('Total budget',`<input type="number" inputmode="decimal" data-s="budget" value="${esc(S.budget)}">`),cur:F('Currency symbol',`<input data-s="cur" value="${esc(S.cur)}" maxlength="3" placeholder="$">`)};return which.map(k=>f[k]).join('')}
+function settings(){return `<h2>Settings</h2><p class="lead">The basics behind everything else. Changes save as you go.</p>
+<h3>Wedding details</h3><div class="form"><div class="two">${detailFields(['names','date','budget','cur'])}</div></div>
+<h3>Budget categories</h3><p class="lead">How you plan to split the budget. Expenses you log are added up against these.</p>${catEditor()}
+<h3>Backup</h3><p class="lead">Download everything as one file now and then, so nothing is ever lost.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="bak">Download backup</button><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer;min-height:44px">Restore from backup<input type="file" id="restore" accept="application/json,.json" hidden></label></p>
+<h3>Start-up guide</h3><p><button class="ghost" id="rerun">Go through the setup steps again</button></p>
+${sb?`<h3>Account</h3><p class="note">Signed in as ${esc(me)}</p><button class="ghost" id="signOut">Sign out</button>`:''}`}
+let sstep=1;
+function setup(){const steps=[['Who and when','Start with the two of you and the big day. You can change any of this later in Settings.',`<div class="form"><div class="two">${detailFields(['names','date'])}</div></div>`],
+['Your budget','The total you want to spend on everything, all in. A rough number is fine to start.',`<div class="form"><div class="two">${detailFields(['budget','cur'])}</div></div>`],
+['How it splits','We\'ve split your budget the way couples typically do. Change any amount, rename, add or remove categories.',catEditor()]];
+const [t,l,body]=steps[sstep-1];
+return `<header class="mini"><b>Wedding 101</b><span>Setup · step ${sstep} of 3</span></header><main style="max-width:640px"><div class="bar" style="margin-bottom:24px"><i style="width:${sstep/3*100}%"></i></div>
+<h2>${t}</h2><p class="lead">${l}</p>${body}
+<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:24px">${sstep>1?'<button class="ghost" id="sBack">Back</button>':''}<button id="sNext">${sstep<3?'Next':'Start planning'}</button></p>
+<p><button class="x" id="sSkip" style="padding-inline:0">Skip setup for now</button></p></main><div class="status" id="st"></div>`}
+const V={home,checklist,budget,guests,vendors,inspo,lists,notes,party,day,settings};
 function render(){const f=document.activeElement&&document.activeElement.id;
 if(!ready){$('#app').innerHTML='<p style="padding:40px;text-align:center">Loading your wedding planner…</p>';return}
 if(role==='none'){$('#app').innerHTML=`<header class="hero"><div class="inv"><h1 class="names">Join the wedding party</h1><div class="date">Signed in as ${esc(me)}</div></div></header><main style="margin-top:40px"><p class="lead">Tell the couple who you are. They'll approve you and you'll see the wedding party page.</p><form class="form" id="join"><label>Your name<input name="nm" required autocomplete="name"></label><label>Phone<input name="ph" type="tel" autocomplete="tel"></label><label>Outfit size (optional)<input name="sz"></label><label>Invite code<input name="code" value="${esc(joinCode)}" required></label><button>Ask to join</button></form><button class="ghost" id="signOut">Sign out</button></main><div class="status" id="st"></div>`;if(msg)status(msg,true);return}
 if(role==='pending'){$('#app').innerHTML=`<header class="hero"><div class="inv"><h1 class="names">Almost there${myName?', '+esc(myName):''}</h1><div class="date">Waiting for the couple to approve you</div></div></header><main style="margin-top:40px"><p class="lead">You'll see the wedding party page as soon as you're approved. Check back soon.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button id="recheck">Check again</button><button class="ghost" id="signOut">Sign out</button></p></main><div class="status" id="st"></div>`;return}
 if(role==='party'){$('#app').innerHTML=partyOnly();if(msg)status(msg,true);if(f&&document.getElementById(f))document.getElementById(f).focus();return}
+if(!S.setupDone){$('#app').innerHTML=setup();if(msg)status(msg,true);if(f&&document.getElementById(f))document.getElementById(f).focus();return}
 const td=S.tasks.filter(t=>t.done).length,spent=committed(),dl=daysLeft();
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',checklist:'<path d="M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>',budget:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/>',guests:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'};
-const MAIN=['home','checklist','budget','guests'],MORE=[['vendors','Vendors','Quotes, contacts, bookings'],['inspo','Inspiration','Saved reels, pins & sites'],['lists','Lists','Songs, shot list, packing'],['notes','Notes','Licence, honeymoon, contacts'],['party','Wedding party','Invites, announcements'],['day','Day-of','The schedule on the day']];
+const MAIN=['home','checklist','budget','guests'],MORE=[['vendors','Vendors','Quotes, contacts, bookings'],['inspo','Inspiration','Saved reels, pins & sites'],['lists','Lists','Songs, shot list, packing'],['notes','Notes','Licence, honeymoon, contacts'],['party','Wedding party','Invites, announcements'],['day','Day-of','The schedule on the day'],['settings','Settings','Names, date, budget, backup']];
 const label={home:'Home',checklist:'Checklist',budget:'Budget',guests:'Guests'};
-const head=tab==='home'?`<header class="hero"><div class="inv">${rings(td/(S.tasks.length||1),spent/(S.budget||1))}<h1 class="names">${esc(S.names)}</h1><div class="date">${wd().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
+const head=tab==='home'?`<header class="hero"><a href="#settings" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><div class="inv">${rings(td/(S.tasks.length||1),spent/(S.budget||1))}<h1 class="names">${esc(S.names)}</h1><div class="date">${wd().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
 <div class="big" style="margin-top:12px">${dl>0?dl:dl===0?'Today':'Married'}</div><div class="note">${dl>0?'days to go':dl===0?'is the day!':'congratulations'}</div>
-<div class="legend"><span><b>${Math.round(td/(S.tasks.length||1)*100)}%</b> checklist (gold ring)</span><span><b>${Math.round(spent/(S.budget||1)*100)}%</b> budget paid or owed (rust ring)</span></div></div></header>`:`<header class="mini"><b>${esc(S.names)}</b><span>${dl>0?dl+' days to go':dl===0?'Today!':'Married'}</span></header>`;
+<div class="legend"><span><b>${Math.round(td/(S.tasks.length||1)*100)}%</b> checklist (gold ring)</span><span><b>${Math.round(spent/(S.budget||1)*100)}%</b> budget paid or owed (rust ring)</span></div></div></header>`:`<header class="mini"><b>${esc(S.names)}</b><span>${dl>0?dl+' days to go':dl===0?'Today!':'Married'}</span><a href="#settings" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></header>`;
 const isMore=!MAIN.includes(tab);
 $('#app').innerHTML=head+`<nav class="top">${tabs.map(([k,n])=>`<a href="#${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav><main>${V[tab]()}</main>
 <nav class="bnav" aria-label="Sections">${MAIN.map(k=>`<a href="#${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24">${IC[k]}</svg>${label[k]}</a>`).join('')}<button id="moreBtn" class="${isMore?'on':''}" aria-expanded="${more}"><svg viewBox="0 0 24 24">${IC.more}</svg>${isMore?esc((MORE.find(m=>m[0]===tab)||['','More'])[1]):'More'}</button></nav>
@@ -316,6 +335,10 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&more){more=false;render()}});
 document.addEventListener('click',e=>{if(e.target.id==='sheet'){more=false;render();return}const b=e.target.closest('button,[data-pf]');if(!b)return;
 if(b.id==='undo')return undo();
+if(b.id==='sNext'){if(sstep<3){if(sstep===2&&!S.exp.length)change(()=>S.cats.forEach(c=>{const m=CATS.find(x=>x[0]===c.n);if(m)c.est=Math.round(S.budget*m[1]/100)}));sstep++;render();window.scrollTo(0,0)}else{change(()=>{S.setupDone=true});location.hash='home';status('All set. Happy planning!',false)}return}
+if(b.id==='sBack'){sstep--;render();return}
+if(b.id==='sSkip'){change(()=>{S.setupDone=true});return}
+if(b.id==='rerun'){sstep=1;change(()=>{S.setupDone=false});window.scrollTo(0,0);return}
 if(b.id==='moreBtn'){more=!more;render();return}
 if(b.id==='recheck'){location.reload();return}
 if(b.id==='copyInv'){navigator.clipboard.writeText($('#invLink').value).then(()=>status('Invite link copied. Paste it in your group chat',false),()=>{$('#invLink').select();status('Copy blocked. The link is selected: copy it yourself',false)});return}
