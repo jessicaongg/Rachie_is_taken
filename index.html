@@ -297,7 +297,7 @@ base=data[0].updated_at;const r=await sb.from('shared').upsert({id:'main',data:s
 async function loadPosts(){if(!sb)return;const {data,error}=await sb.from('posts').select('id,who,body,author,created_at').order('created_at',{ascending:false}).limit(100);if(!error){RP=data.map(m=>({id:m.id,who:m.who,text:m.body,author:m.author,at:Date.parse(m.created_at)}));render()}}
 async function pull(){if(!sb||timer)return;
 if(role==='party'){const {data}=await sb.from('shared').select('data').eq('id','main').maybeSingle();SV=(data&&data.data)||{names:'Wedding party',date:null,day:[],people:[]};if(mySide==='bride'){const g=await sb.from('bridal').select('data').eq('id','main').maybeSingle();GCV=g.data?fixGC(g.data.data):null}render();loadPosts();loadTicks();return}
-if(role==='owner'){const g=await sb.from('bridal').select('data,visible').eq('id','main').maybeSingle();if(g.data){GC=fixGC(g.data.data);GC.on=g.data.visible;try{localStorage.setItem('w101gc',JSON.stringify(GC))}catch(e){}}}loadTicks();
+if(role==='owner'){const g=await sb.from('bridal').select('data,visible').eq('id','main').maybeSingle();if(g.data){GC=fixGC(g.data.data);GC.on=g.data.visible;try{localStorage.setItem('w101gc',JSON.stringify(GC))}catch(e){}}else if(!g.error)sb.from('bridal').upsert({id:'main',data:GC,visible:GC.on})}loadTicks();
 const {data,error}=await sb.from('plan').select('data,updated_at').eq('id','main').maybeSingle();
 if(error){status('Could not load online data',true);return}
 if(!data){const r=await sb.from('plan').insert({id:'main',data:S}).select('updated_at').single();if(r.error){status('Could not create the plan online: '+r.error.message,true)}else{base=r.data.updated_at;await sb.from('shared').upsert({id:'main',data:shareView(),updated_at:base})}loadPosts();return}
