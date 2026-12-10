@@ -1,6 +1,6 @@
 # Wedding 101
 
-A wedding planner that installs on your phone: countdown, month-by-month checklist, budget, guests & RSVPs, vendors, day-of schedule, and an inspiration board for saved TikTok / Instagram / website links with screenshots.
+A wedding planner that installs on your phone: countdown, month-by-month checklist, budget & expense log with payment due dates, guests (RSVPs, addresses, seating, gifts & thank-yous), vendors, inspiration board for TikTok / Instagram / website links, lists (music, photo shot list, emergency kit, packing), notes, a wedding party page, day-of schedule, search across everything, and backup / restore.
 
 - Hosted on GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
 - Install on a phone: open the site in Safari (iPhone) → Share → Add to Home Screen, or Chrome (Android) → ⋮ → Add to Home screen.
