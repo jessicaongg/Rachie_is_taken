@@ -66,7 +66,7 @@ button.x{background:transparent;color:var(--mute);padding:8px 10px;min-width:44p
 @media(prefers-reduced-motion:no-preference){.arc{transition:stroke-dasharray .8s ease}}
 @media(max-width:600px){.sched{grid-template-columns:86px minmax(0,1fr) auto}.inv{padding:22px 14px}}
 </style></head><body><div id="app"><p style="padding:40px;text-align:center">Loading your wedding planner…</p></div>
-<div id="login" hidden style="position:fixed;inset:0;background:var(--wine);display:grid;place-items:center;padding:16px;z-index:20"><form id="loginForm" class="inv" style="transform:none;display:grid;gap:12px;text-align:start;max-width:380px;width:100%"><h1 class="names" style="text-align:center">Wedding 101</h1><label>Email<input id="lEmail" type="email" autocomplete="username" required></label><label>Password<input id="lPass" type="password" autocomplete="current-password" required></label><button id="lBtn">Sign in</button><p id="lMsg" class="note" style="margin:0"></p></form></div>
+<div id="login" hidden style="position:fixed;inset:0;background:var(--wine);display:grid;place-items:center;padding:16px;z-index:20"><form id="loginForm" class="inv" style="transform:none;display:grid;gap:12px;text-align:start;max-width:380px;width:100%"><h1 class="names" style="text-align:center">Wedding 101</h1><p id="lInv" class="note" style="text-align:center;margin:0" hidden>You've been invited to the wedding party. Create an account to join.</p><label>Email<input id="lEmail" type="email" autocomplete="username" required></label><label>Password<input id="lPass" type="password" autocomplete="current-password" required></label><button id="lBtn">Sign in</button><button type="button" class="ghost" id="lMode">New here? Create an account</button><p id="lMsg" class="note" style="margin:0"></p></form></div>
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script id="code">{
 const $=s=>document.querySelector(s);
@@ -96,7 +96,8 @@ if(!S.lists)S.lists=[['Music: must play',['First dance song','Walking down the a
 if(!S.notes)S.notes=[['Marriage licence','Where to apply, documents needed, deadline, appointment date…'],['Ceremony','Officiant, readings, order of ceremony, vows…'],['Guest accommodation','Hotel block, booking code, cut-off date, shuttle times…'],['Honeymoon','Flights, hotels, confirmation numbers…'],['Key contacts','Venue coordinator, planner, family point people…'],['Decisions made','Colours, theme, things we agreed…']].map(([title,ph])=>({id:uid(),title,body:'',ph}));
 S.guests.forEach(g=>{for(const k of ['phone','addr','table','gift'])if(g[k]==null)g[k]='';if(g.thanked==null)g.thanked=false});return S}
 fix(S);
-const CLOUD=!!(window.WEDDING_CONFIG&&window.WEDDING_CONFIG.supabaseUrl);let ready=!CLOUD,role='owner',me='',SV=null,RP=[],client=null;
+const CLOUD=!!(window.WEDDING_CONFIG&&window.WEDDING_CONFIG.supabaseUrl);let ready=!CLOUD,role='owner',me='',SV=null,RP=[],client=null,MB=[],inviteCode='',myName='';
+const joinCode=(()=>{const c=new URLSearchParams(location.search).get('join');try{if(c)localStorage.setItem('w101join',c);return c||localStorage.getItem('w101join')||''}catch(e){return c||''}})();
 const hist=[];let sb=null,base=null,timer=null,msg='';
 const wd=()=>{const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d)};
 const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
@@ -206,8 +207,14 @@ function day(){const d=[...S.day].sort((a,b)=>a.time.localeCompare(b.time));retu
 const ROLES=['Maid / matron of honour','Bridesmaid','Best man','Groomsman','Flower girl','Page boy','Usher','Other'];
 let who='';try{who=localStorage.getItem('w101who')||''}catch(e){}
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+function inviteBlock(){if(!sb)return `<div class="empty" style="margin-bottom:16px">Connect the online database (Supabase) to send an invite link. Until then you can add people by hand below.</div>`;
+const link=location.origin+location.pathname+'?join='+encodeURIComponent(inviteCode),pend=MB.filter(m=>m.role==='pending'),acc=MB.filter(m=>m.role!=='pending');
+return `<div class="form quick" style="margin-bottom:18px"><b>Invite the wedding party</b><span class="note">Send this link to your group chat. People create an account, then wait for you to approve them. Only people you approve see anything.</span>${inviteCode?`<input readonly value="${esc(link)}" id="invLink" aria-label="Invite link"><p style="display:flex;gap:8px;flex-wrap:wrap;margin:0"><button id="copyInv">Copy invite link</button><button class="ghost" id="newCode">Make a new link (old one stops working)</button></p>`:'<button id="newCode">Create invite link</button>'}</div>
+<h3>Waiting to join ${pend.length?`(${pend.length})`:''}</h3>${pend.length?pend.map(m=>`<div class="row"><div class="w"><b>${esc(m.name||m.email)}</b><div class="note">${esc(m.email)}${m.phone?' · '+esc(m.phone):''}${m.size?' · size '+esc(m.size):''}</div></div><select id="ar-${esc(m.email)}" aria-label="Role">${ROLES.map(r=>`<option>${r}</option>`).join('')}<option value="__owner">Co-planner (sees everything)</option></select><button data-ok="${esc(m.email)}">Approve</button><button class="x s" data-no="${esc(m.email)}" aria-label="Decline">×</button></div>`).join(''):'<p class="note">No one waiting. New requests appear here. Open this tab to refresh.</p>'}
+${acc.length?`<details style="margin:10px 0 18px"><summary class="note" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Who can sign in (${acc.length})</summary>${acc.map(m=>`<div class="task"><label>${esc(m.name||m.email)} <span class="note">${esc(m.email)} · ${m.role==='owner'?'sees everything':'wedding party page'}</span></label>${m.email!==me?`<button class="x" data-no="${esc(m.email)}" aria-label="Remove access">×</button>`:''}</div>`).join('')}</details>`:''}`}
+async function loadMembers(){if(!sb||role!=='owner')return;const [a,b]=await Promise.all([sb.from('members').select('email,role,name,phone,size').order('joined_at',{ascending:true}),sb.from('settings').select('invite_code').eq('id','main').maybeSingle()]);if(!a.error)MB=a.data;if(!b.error&&b.data)inviteCode=b.data.invite_code;if(tab==='party')render()}
 function party(){const P=S.party,em=P.map(p=>p.email).filter(Boolean),ph=P.map(p=>p.phone).filter(Boolean);
-return `<h2>Wedding party</h2><p class="lead">Bridesmaids and groomsmen only ever see their own page, never the budget, guests or vendors. Choose what goes on it.</p>
+return `<h2>Wedding party</h2>${inviteBlock()}<p class="lead">Bridesmaids and groomsmen only ever see their own page, never the budget, guests or vendors. Choose what goes on it.</p>
 <div class="form"><b>What the wedding party can see</b>${SHL.map(([k,l])=>`<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-sh="${k}" ${S.share[k]?'checked':''}>${l}</label>`).join('')}<span class="note">Announcements are always shared. Changes reach their page when you save.</span></div>
 ${postBlock()}
 <h3>People</h3><form class="form" id="addPP"><div class="two"><input name="n" placeholder="Name" required><select name="role">${ROLES.map(r=>`<option>${r}</option>`).join('')}</select><input name="phone" type="tel" placeholder="Phone"><input name="email" type="email" placeholder="Email"></div><button>Add person</button></form>
@@ -234,7 +241,8 @@ return R.length?`<div style="margin-bottom:8px">${R.slice(0,30).map(([k,txt,tb])
 const V={home,checklist,budget,guests,vendors,inspo,lists,notes,party,day};
 function render(){const f=document.activeElement&&document.activeElement.id;
 if(!ready){$('#app').innerHTML='<p style="padding:40px;text-align:center">Loading your wedding planner…</p>';return}
-if(role==='none'){$('#app').innerHTML=`<main><h2>Not on the list yet</h2><p class="lead">${esc(me)} can sign in but is not on the wedding members list. Ask the bride to add this email in Supabase.</p><button class="ghost" id="signOut">Sign out</button></main>`;return}
+if(role==='none'){$('#app').innerHTML=`<header class="hero"><div class="inv"><h1 class="names">Join the wedding party</h1><div class="date">Signed in as ${esc(me)}</div></div></header><main style="margin-top:40px"><p class="lead">Tell the couple who you are. They'll approve you and you'll see the wedding party page.</p><form class="form" id="join"><label>Your name<input name="nm" required autocomplete="name"></label><label>Phone<input name="ph" type="tel" autocomplete="tel"></label><label>Outfit size (optional)<input name="sz"></label><label>Invite code<input name="code" value="${esc(joinCode)}" required></label><button>Ask to join</button></form><button class="ghost" id="signOut">Sign out</button></main><div class="status" id="st"></div>`;if(msg)status(msg,true);return}
+if(role==='pending'){$('#app').innerHTML=`<header class="hero"><div class="inv"><h1 class="names">Almost there${myName?', '+esc(myName):''}</h1><div class="date">Waiting for the couple to approve you</div></div></header><main style="margin-top:40px"><p class="lead">You'll see the wedding party page as soon as you're approved. Check back soon.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button id="recheck">Check again</button><button class="ghost" id="signOut">Sign out</button></p></main><div class="status" id="st"></div>`;return}
 if(role==='party'){$('#app').innerHTML=partyOnly();if(msg)status(msg,true);if(f&&document.getElementById(f))document.getElementById(f).focus();return}
 const td=S.tasks.filter(t=>t.done).length,spent=committed(),dl=daysLeft();
 $('#app').innerHTML=`<header class="hero"><div class="inv">${rings(td/(S.tasks.length||1),spent/(S.budget||1))}<h1 class="names">${esc(S.names)}</h1><div class="date">${wd().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
@@ -242,7 +250,7 @@ $('#app').innerHTML=`<header class="hero"><div class="inv">${rings(td/(S.tasks.l
 <div class="legend"><span><b>${Math.round(td/(S.tasks.length||1)*100)}%</b> checklist (gold ring)</span><span><b>${Math.round(spent/(S.budget||1)*100)}%</b> budget paid or owed (rose ring)</span></div></div></header>
 <nav>${tabs.map(([k,n])=>`<a href="#${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav><main>${V[tab]()}</main><div class="status" id="st"></div>`;
 if(msg)status(msg,true);if(f&&document.getElementById(f))document.getElementById(f).focus()}
-function route(){const h=location.hash.slice(1);tab=V[h]?h:'home';render()}
+function route(){const h=location.hash.slice(1);tab=V[h]?h:'home';render();if(tab==='party')loadMembers()}
 const find=(l,id)=>S[l].find(x=>x.id===id);
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.sh){const k=t.dataset.sh;change(()=>{S.share[k]=t.checked})}
@@ -257,6 +265,14 @@ document.addEventListener('paste',async e=>{if(!$('#prev'))return;const it=[...(
 document.addEventListener('input',e=>{if(e.target.id==='gq'){gq=e.target.value;render()}if(e.target.id==='q'){q=e.target.value;render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-pf]');if(!b)return;
 if(b.id==='undo')return undo();
+if(b.id==='recheck'){location.reload();return}
+if(b.id==='copyInv'){navigator.clipboard.writeText($('#invLink').value).then(()=>status('Invite link copied. Paste it in your group chat',false),()=>{$('#invLink').select();status('Copy blocked. The link is selected: copy it yourself',false)});return}
+if(b.id==='newCode'){const c=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');sb.from('settings').upsert({id:'main',invite_code:c}).then(({error})=>{if(error)status('Could not make the link: '+error.message,false);else{inviteCode=c;render();status('New invite link ready',false)}});return}
+if(b.dataset.ok){const em=b.dataset.ok,m=MB.find(x=>x.email===em),sel=document.getElementById('ar-'+em),r=sel?sel.value:'Other',own=r==='__owner';
+sb.from('members').update({role:own?'owner':'party'}).eq('email',em).then(({error})=>{if(error){status('Could not approve: '+error.message,false);return}
+if(!own&&m&&!S.party.some(p=>(p.email||'').toLowerCase()===em))change(()=>S.party.push({id:uid(),n:m.name||em,role:r,phone:m.phone||'',email:em,size:m.size||'',jobs:'',paid:false}));
+status((m&&m.name||em)+' approved',false);loadMembers()});return}
+if(b.dataset.no){const em=b.dataset.no;sb.from('members').delete().eq('email',em).then(({error})=>{if(error)status('Could not remove: '+error.message,false);else{status('Access removed',false);loadMembers()}});return}
 if(b.id==='signOut'&&client){client.auth.signOut().then(()=>location.reload());return}
 if(b.dataset.dpost){const id=b.dataset.dpost;if(sb)sb.from('posts').delete().eq('id',id).then(({error})=>{if(error)status('Could not delete',false);else loadPosts()});else change(()=>{S.posts=S.posts.filter(x=>x.id!==id)});return}
 if(b.dataset.del){const[l,id]=b.dataset.del.split(':');change(()=>{S[l]=S[l].filter(x=>x.id!==id)});status('Deleted',true)}
@@ -279,6 +295,7 @@ function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.on
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
 if(f.id==='addPost'){who=d.who.trim();try{localStorage.setItem('w101who',who)}catch(e){}if(sb){const {error}=await sb.from('posts').insert({who,body:d.text.trim()});if(error){status('Could not post: '+error.message,false);return}f.reset();loadPosts();status('Posted',false)}else change(()=>S.posts.unshift({id:uid(),who,text:d.text.trim(),at:Date.now()}))}
 if(f.id==='addPP')change(()=>S.party.push({id:uid(),n:d.n.trim(),role:d.role,phone:d.phone||'',email:d.email||'',size:'',jobs:'',paid:false}));
+if(f.id==='join'){const {data,error}=await client.rpc('join_wedding',{code:d.code.trim(),nm:d.nm.trim(),ph:(d.ph||'').trim(),sz:(d.sz||'').trim()});if(error){status(/code/i.test(error.message)?'That invite code is not right. Ask the bride for the link again':'Could not send: '+error.message,true);return}try{localStorage.removeItem('w101join')}catch(x){}location.reload();return}
 if(f.id==='addX'){const x={id:uid(),date:d.st==='Paid'?d.date:'',item:d.item.trim(),cat:d.cat,ven:(d.ven||'').trim(),amt:+d.amt||0,st:d.st,due:d.st==='Due'?d.date:'',who:(d.who||'').trim()};change(()=>S.exp.push(x));status(d.st==='Paid'?'Expense added':'Payment added to upcoming',true)}
 if(f.id==='addLI'){const L=S.lists.find(l=>l.id===listF)||S.lists[0];if(L)change(()=>L.items.push({id:uid(),t:d.t.trim(),done:false}))}
 if(f.id==='addTask')change(()=>S.tasks.push({id:uid(),t:d.t.trim(),m:+d.m,done:false}));
@@ -295,10 +312,15 @@ const fail=t=>{ready=true;role='owner';sb=null;render();status(t,true)};
 if(!window.supabase)return fail('Could not reach the online database. Showing this phone\'s copy');
 client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});
 const {data:{session}}=await client.auth.getSession();
-if(!session){$('#login').hidden=false;$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lMsg').textContent='Signing in…';const {error}=await client.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});if(error){$('#lMsg').textContent=/invalid/i.test(error.message)?'Wrong email or password.':'Could not sign in. Check your connection.';return}location.reload()});return}
-me=(session.user.email||'').toLowerCase();const {data:m,error}=await client.from('members').select('role').maybeSingle();
+if(!session){$('#login').hidden=false;let up=!!joinCode;const mode=()=>{$('#lBtn').textContent=up?'Create account':'Sign in';$('#lMode').textContent=up?'Already have an account? Sign in':'New here? Create an account';$('#lInv').hidden=!joinCode||!up;$('#lPass').autocomplete=up?'new-password':'current-password'};mode();
+$('#lMode').addEventListener('click',()=>{up=!up;mode();$('#lMsg').textContent=''});
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const em=$('#lEmail').value.trim(),pw=$('#lPass').value;
+if(up){if(pw.length<8){$('#lMsg').textContent='Use at least 8 characters for your password.';return}$('#lMsg').textContent='Creating your account…';const {data,error}=await client.auth.signUp({email:em,password:pw});if(error){$('#lMsg').textContent=/registered|exists/i.test(error.message)?'That email already has an account. Tap "Sign in" below.':'Could not create the account: '+error.message;return}if(!data.session){$('#lMsg').textContent='Check your email and tap the confirmation link, then come back here and sign in.';up=false;mode();return}location.reload();return}
+$('#lMsg').textContent='Signing in…';const {error}=await client.auth.signInWithPassword({email:em,password:pw});if(error){$('#lMsg').textContent=/confirm/i.test(error.message)?'Please confirm your email first (check your inbox).':/invalid/i.test(error.message)?'Wrong email or password.':'Could not sign in. Check your connection.';return}location.reload()});return}
+me=(session.user.email||'').toLowerCase();const {data:m,error}=await client.from('members').select('role,name').eq('email',me).maybeSingle();
 if(error)return fail('Could not check your access: '+error.message);
 ready=true;if(!m){role='none';render();return}
+if(m.role==='pending'){role='pending';myName=m.name||'';render();return}
 role=m.role==='owner'?'owner':'party';sb=client;if(role==='party')try{localStorage.removeItem('w101')}catch(e){}
-render();await pull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});setInterval(()=>{if(!document.hidden&&!timer)loadPosts()},60000)})();
+render();await pull();loadMembers();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});setInterval(()=>{if(!document.hidden&&!timer)loadPosts()},60000)})();
 }</script></body></html>
