@@ -1,0 +1,7 @@
+// Optional: connect a Supabase project so everyone's phone shares one plan.
+// Leave both empty to keep the plan on each phone only.
+// The publishable key is meant to be public; the database rules only let emails on the members list read or change data.
+window.WEDDING_CONFIG = {
+  supabaseUrl: "",
+  supabaseKey: ""
+};

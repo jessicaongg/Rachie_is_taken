@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wedding 101</title><meta name="claude:search" content="A wedding planning app: countdown to the big day, a month-by-month checklist, budget tracker, guest list with RSVPs, vendor list, wedding party contacts and announcements, day-of schedule and an inspiration board for saved Instagram, TikTok and website links sorted by category. Styled like an elegant wine-and-gold wedding invitation with two interlocking rings showing progress. Also known as a wedding planner, organiser or bridal checklist."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6b1f3f"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet"><style id="css">
+/* VOICE tender, calm, organised: a friend who has done this before
+   IDEA the invitation suite: a card on a wine band, then neat tabbed inserts
+   PICTURE two interlocking gold rings that fill as checklist and budget progress
+   COLOUR wine #6b1f3f dominant, blush support, gold accent; deep plum at night
+   TYPE Cormorant Garamond titles + Jost body; LAYOUT centred card, tabs, single calm column */
+:root{color-scheme:light dark;--bg:light-dark(#fffdfd,#170d13);--ink:light-dark(#2a1520,#f6e9ee);--mute:light-dark(#7a5a68,#b99aa8);--wine:light-dark(#6b1f3f,#3a1226);--blush:light-dark(#f8e6eb,#26151e);--card:light-dark(#fff,#1f1219);--gold:light-dark(#a87a2c,#d9b36a);--line:light-dark(#ecd5dc,#3d2531);--acc:light-dark(#6b1f3f,#e7a3bd);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,40px);margin-bottom:6px}h3{font-size:24px;margin:28px 0 8px}
+.hero{background:var(--wine);padding:clamp(24px,4vw,48px) max(5vw,16px) 0;color:#fbeef2}
+.inv{max-width:620px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--gold);outline:6px solid var(--card);outline-offset:-12px;padding:28px 24px 22px;text-align:center;border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.25);transform:translateY(24px)}
+.inv svg{width:min(240px,70%);height:auto;display:block;margin:0 auto}
+.names{font-size:clamp(34px,6vw,52px);margin:6px 0 4px}
+.date{color:var(--mute);letter-spacing:.02em}
+.big{font-family:"Cormorant Garamond",serif;font-size:clamp(40px,7vw,60px);color:var(--acc);line-height:1}
+.legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:10px}
+.legend b{color:var(--ink);font-weight:500}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:900px;margin:48px auto 0;padding:0 max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;padding:10px 16px;border-radius:999px;color:var(--ink);text-decoration:none;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--wine);color:#fbeef2}
+main{max-width:900px;margin:0 auto;padding:24px max(5vw,16px) 90px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.tile{background:var(--blush);border-radius:10px;padding:16px}
+.tile .n{font-family:"Cormorant Garamond",serif;font-size:36px;line-height:1}
+.tile .l{color:var(--mute);font-size:14px}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:90px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--wine);flex:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{background:var(--wine);color:#fbeef2;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+button.x{background:transparent;color:var(--mute);padding:8px 10px;min-width:44px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row>*{flex:1 1 120px}.row>.s{flex:0 0 auto}.row>.w{flex:3 1 200px}
+.task{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.task label{flex:1;cursor:pointer}.task.done label{color:var(--mute);text-decoration:line-through}
+.due{font-size:13px;color:var(--mute);white-space:nowrap}.due.late{color:var(--warn)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;flex-basis:100%!important}.bar i{display:block;height:100%;background:var(--gold)}.bar i.over{background:var(--warn)}
+.sched{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.sched .t input{font-family:"Cormorant Garamond",serif;font-size:22px;border:0;background:transparent;padding:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.chip{background:var(--blush);color:var(--ink);border:0;border-radius:999px;padding:8px 14px;min-height:40px}
+.chip.on{background:var(--wine);color:#fbeef2}
+.pins{columns:3 220px;column-gap:14px}
+.pin{break-inside:avoid;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pin img{width:100%;display:block}.pin .b{padding:12px}
+.ph{aspect-ratio:4/3;display:grid;place-items:center;background:var(--blush);font-family:"Cormorant Garamond",serif;font-size:28px;color:var(--acc)}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--blush);margin-right:4px}
+.pin a{color:var(--acc);word-break:break-all;font-size:14px}
+.form{display:grid;gap:10px;background:var(--blush);padding:16px;border-radius:10px;margin-bottom:18px}
+.form .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
+.status{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:14px;display:flex;gap:10px;align-items:center;z-index:9}
+.status button{min-height:32px;padding:4px 12px;background:var(--gold);color:#1a0f15}
+.status:empty{display:none}
+.note{font-size:13px;color:var(--mute)}
+#login[hidden]{display:none!important}
+.prev{max-width:160px;max-height:160px;border-radius:8px;display:block}.prev[hidden]{display:none}
+.quick{border:1px solid var(--gold)}
+@media(prefers-reduced-motion:no-preference){.arc{transition:stroke-dasharray .8s ease}}
+@media(max-width:600px){.sched{grid-template-columns:86px minmax(0,1fr) auto}.inv{padding:22px 14px}}
+</style></head><body><div id="app"><p style="padding:40px;text-align:center">Loading your wedding planner…</p></div>
+<div id="login" hidden style="position:fixed;inset:0;background:var(--wine);display:grid;place-items:center;padding:16px;z-index:20"><form id="loginForm" class="inv" style="transform:none;display:grid;gap:12px;text-align:start;max-width:380px;width:100%"><h1 class="names" style="text-align:center">Wedding 101</h1><label>Email<input id="lEmail" type="email" autocomplete="username" required></label><label>Password<input id="lPass" type="password" autocomplete="current-password" required></label><button id="lBtn">Sign in</button><p id="lMsg" class="note" style="margin:0"></p></form></div>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script id="code">{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const PH={8:'8+ months out',6:'6 months out',4:'4 months out',2:'2 months out',1:'1 month out',0.25:'Final week',0:'Wedding day','-0.5':'After the wedding'};
+const T=(m,list)=>list.map(t=>({id:uid(),t,m,done:false}));
+const CATS=[['Venue & catering',45],['Photo & video',12],['Attire & beauty',8],['Flowers & decor',8],['Music & entertainment',7],['Rings',3],['Stationery',2],['Cake',2],['Transport',2],['Favours & gifts',2],['Officiant & licence',1],['Buffer for surprises',8]];
+const PINCATS=['Dress & attire','Hair & makeup','Flowers','Decor & tables','Venue','Cake & food','Music','Photo ideas','Stationery','Other'];
+function seed(){return{v:1,saved:0,names:'Partner 1 & Partner 2',date:'2027-08-14',budget:30000,cur:'$',
+tasks:[...T(8,['Agree on total budget and top 3 priorities','Draft the guest list (must-invite vs nice-to-have)','Book the venue','Book officiant','Book photographer','Decide on a planner or day-of coordinator','Start a wedding website']),
+...T(6,['Send save-the-dates','Book caterer (if not included with venue)','Book band or DJ','Book florist','Shop for wedding dress / attire','Reserve hotel room block for guests','Book hair & makeup','Set up gift registry']),
+...T(4,['Order invitations','Book rentals (chairs, linens, lighting)','Order the cake','Plan honeymoon and check passports','Book transport','Choose wedding party outfits','Buy wedding rings']),
+...T(2,['Mail invitations (6–8 weeks before)','Dress fittings','Write vows','Final menu tasting','Check marriage licence rules and apply']),
+...T(1,['Chase missing RSVPs','Give final headcount to caterer','Make seating chart','Send day-of timeline to vendors','Make final vendor payments','Break in wedding shoes']),
+...T(0.25,['Confirm arrival times with every vendor','Pack an emergency kit (pins, stain pen, painkillers)','Prepare tip envelopes','Hand décor and items to coordinator','Rest, hydrate, sleep early']),
+...T(-0.5,['Send thank-you notes','Return rentals','Update name on documents (if changing)'])],
+cats:CATS.map(([n,p])=>({id:uid(),n,est:Math.round(30000*p/100),act:0,paid:false})),
+guests:[],vendors:[],pins:[],
+day:[['09:00','Hair & makeup begins'],['13:00','Photographer arrives, getting-ready photos'],['15:00','Ceremony'],['15:45','Cocktail hour & family photos'],['17:00','Reception doors open'],['17:30','Entrance & first dance'],['18:00','Dinner & speeches'],['20:00','Cake cutting, dancing'],['23:00','Send-off']].map(([time,w])=>({id:uid(),time,w}))}}
+let S=null;
+try{const L=JSON.parse(localStorage.getItem('w101')||'null');if(L&&(!S||L.saved>S.saved))S=L}catch(e){}
+if(!S)S=seed();S.party=S.party||[];S.posts=S.posts||[];
+const hist=[];let sb=null,base=null,timer=null,msg='';
+const wd=()=>{const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const daysLeft=()=>Math.round((wd()-today())/864e5);
+const dueOf=m=>new Date(wd().getTime()-m*30.44*864e5);
+const fmtD=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const money=n=>S.cur+Math.round(+n||0).toLocaleString();
+const side=()=>{const p=S.names.split('&').map(s=>s.trim());return[p[0]||'Partner 1',p[1]||'Partner 2','Both']};
+let pendingImg='';
+const GUESS=[[/dress|gown|suit|veil|shoe|attire|outfit/,'Dress & attire'],[/hair|makeup|make-up|nails|beauty/,'Hair & makeup'],[/flower|bouquet|floral|bloom/,'Flowers'],[/table|decor|centrepiece|centerpiece|lighting|candle|arch/,'Decor & tables'],[/venue|barn|garden|beach|chapel|castle/,'Venue'],[/cake|food|menu|dessert|cocktail|drink/,'Cake & food'],[/song|music|dance|dj|band|playlist/,'Music'],[/photo|pose|shot|video/,'Photo ideas'],[/invite|invitation|stationery|sign|menu card/,'Stationery']];
+const guess=t=>(GUESS.find(([r])=>r.test(t.toLowerCase()))||[0,'Other'])[1];
+function platform(u){u=u.toLowerCase();return u.includes('instagram')?'Instagram':u.includes('tiktok')?'TikTok':u.includes('pinterest')||u.includes('pin.it')?'Pinterest':u.includes('youtu')?'YouTube':u?'Website':'Image'}
+function change(fn){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();fn();S.saved=Date.now();try{localStorage.setItem('w101',JSON.stringify(S))}catch(e){}render();queue()}
+function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());S.saved=Date.now();try{localStorage.setItem('w101',JSON.stringify(S))}catch(e){}render();queue()}
+function queue(){clearTimeout(timer);status(sb?'Saving…':'Saved on this phone',!!sb);timer=setTimeout(pub,1500)}
+async function pub(){timer=null;if(!sb){status('Saved on this phone',false);return}
+const now=new Date().toISOString();const {data,error}=await sb.from('plan').update({data:S,updated_at:now}).eq('id','main').eq('updated_at',base).select('updated_at');
+if(error){status('Could not save online. Kept on this phone, will retry',true);timer=setTimeout(pub,15000);return}
+if(!data.length){await pull();status('Someone else saved first. Showing the latest version',false);return}
+base=data[0].updated_at;status('Saved',false)}
+async function pull(){if(!sb||timer)return;const {data,error}=await sb.from('plan').select('data,updated_at').eq('id','main').maybeSingle();
+if(error){status('Could not load online data',true);return}
+if(!data){const r=await sb.from('plan').insert({id:'main',data:S}).select('updated_at').single();if(r.error){sb=null;status('This login is not on the members list in Supabase',true)}else base=r.data.updated_at;return}
+if(data.updated_at!==base){S=data.data;base=data.updated_at;try{localStorage.setItem('w101',JSON.stringify(S))}catch(e){}render()}}
+function status(t,u){msg=t;const el=$('#st');if(el)el.innerHTML=t?esc(t)+(u&&hist.length?' <button id="undo">Undo</button>':(hist.length?' <button id="undo">Undo</button>':'')):'';clearTimeout(status.h);if(!u)status.h=setTimeout(()=>{msg='';if($('#st'))$('#st').innerHTML=''},3000)}
+const tabs=[['home','Overview'],['checklist','Checklist'],['budget','Budget'],['guests','Guests'],['vendors','Vendors'],['inspo','Inspiration'],['party','Wedding party'],['day','Day-of']];
+let tab='home',pinF='All',gq='';
+function rings(a,b){const r=48,C=2*Math.PI*r,arc=(cx,p,col)=>`<circle cx="${cx}" cy="64" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle class="arc" cx="${cx}" cy="64" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*Math.min(p,1)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${cx} 64)"/>`;
+return `<svg viewBox="0 0 220 128" role="img" aria-label="Progress rings">${arc(78,a,'var(--gold)')}${arc(142,b,b>1?'var(--warn)':'var(--acc)')}<path d="M110 14 l5 7 -5 6 -5 -6z" fill="var(--gold)"/></svg>`}
+function home(){const td=S.tasks.filter(t=>t.done).length,tp=td/(S.tasks.length||1),spent=S.cats.reduce((s,c)=>s+(+c.act||0),0),bp=spent/(S.budget||1);
+const next=S.tasks.filter(t=>!t.done).sort((a,b)=>b.m-a.m).slice(0,4);const heads=S.guests.reduce((s,g)=>s+1+(g.plus?1:0),0),yes=S.guests.filter(g=>g.rsvp==='Yes').reduce((s,g)=>s+1+(g.plus?1:0),0);
+return `<h2>Save an idea</h2><p class="lead">Paste a TikTok, Instagram or website link. Add a screenshot (or paste one) so it shows as a picture.</p>
+<form class="form quick" id="addQ"><input name="u" type="url" placeholder="Paste a link"><input name="note" placeholder="Note, e.g. love this bouquet (sorts it for you)">${imgField()}<button>Save idea</button></form>
+<h2>Next up</h2><p class="lead">The oldest unfinished steps first. Tick them off here or in the Checklist.</p>
+${next.length?next.map(taskRow).join(''):'<div class="empty">Everything is done. Enjoy it!</div>'}
+<h3>At a glance</h3><div class="grid">
+<div class="tile"><div class="n">${td}/${S.tasks.length}</div><div class="l">checklist steps done</div></div>
+<div class="tile"><div class="n">${money(S.budget-spent)}</div><div class="l">left of ${money(S.budget)} budget</div></div>
+<div class="tile"><div class="n">${yes}/${heads}</div><div class="l">guests confirmed (incl. plus-ones)</div></div>
+${S.posts[0]?`<div class="tile"><div class="n" style="font-size:22px">${esc(S.posts[0].who)}</div><div class="l">latest announcement · ${ago(S.posts[0].at)}</div></div>`:''}<div class="tile"><div class="n">${S.vendors.filter(v=>v.st==='Booked').length}</div><div class="l">vendors booked · ${S.pins.length} ideas saved</div></div></div>
+<h3>Wedding details</h3><div class="form"><div class="two">
+<label>Your names<input data-s="names" value="${esc(S.names)}"></label>
+<label>Wedding date<input type="date" data-s="date" value="${esc(S.date)}"></label>
+<label>Total budget<input type="number" inputmode="decimal" data-s="budget" value="${esc(S.budget)}"></label>
+<label>Currency symbol<input data-s="cur" value="${esc(S.cur)}" maxlength="3"></label></div></div>`}
+function taskRow(t){const d=dueOf(t.m),late=!t.done&&d<today();return `<div class="task ${t.done?'done':''}"><input type="checkbox" id="t${t.id}" data-tick="${t.id}" ${t.done?'checked':''}><label for="t${t.id}">${esc(t.t)}</label><span class="due ${late?'late':''}">${late?'Overdue · ':''}${t.m===0?'On the day':'by '+fmtD(d)}</span><button class="x" data-del="tasks:${t.id}" aria-label="Delete">×</button></div>`}
+function checklist(){const ms=[...new Set(S.tasks.map(t=>t.m))].sort((a,b)=>b-a);const td=S.tasks.filter(t=>t.done).length;
+return `<h2>Checklist</h2><p class="lead">${td} of ${S.tasks.length} done. Due dates count back from your wedding date. Change the date on Overview and they all move.</p>
+<form class="form" id="addTask"><div class="two"><input name="t" placeholder="Add your own step…" required><select name="m">${Object.keys(PH).sort((a,b)=>b-a).map(k=>`<option value="${k}">${PH[k]}</option>`).join('')}</select></div><button>Add step</button></form>
+${ms.map(m=>`<h3>${PH[m]||m+' months out'}</h3>`+S.tasks.filter(t=>t.m===m).map(taskRow).join('')).join('')}`}
+function budget(){const est=S.cats.reduce((s,c)=>s+(+c.est||0),0),act=S.cats.reduce((s,c)=>s+(+c.act||0),0);
+return `<h2>Budget</h2><p class="lead">Planned ${money(est)} of ${money(S.budget)} · spent ${money(act)}. Estimates start from a typical split. Change any number.</p>
+<div class="row note"><span class="w">Category</span><span>Planned</span><span>Actual</span><span class="s">Paid</span><span class="s" style="width:44px"></span></div>
+${S.cats.map(c=>{const p=(+c.act||0)/((+c.est)||1);return `<div class="row"><input class="w" data-e="cats:${c.id}:n" value="${esc(c.n)}" aria-label="Category"><input type="number" inputmode="decimal" data-e="cats:${c.id}:est" value="${esc(c.est)}" aria-label="Planned"><input type="number" inputmode="decimal" data-e="cats:${c.id}:act" value="${esc(c.act)}" aria-label="Actual"><input class="s" type="checkbox" data-e="cats:${c.id}:paid" ${c.paid?'checked':''} aria-label="Paid"><button class="x s" data-del="cats:${c.id}" aria-label="Delete">×</button><div class="bar"><i class="${p>1?'over':''}" style="width:${Math.min(p,1)*100}%"></i></div></div>`}).join('')}
+<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button id="addCat">Add category</button><button class="ghost" id="split">Reset planned to typical split</button></p>`}
+function guests(){const heads=S.guests.reduce((s,g)=>s+1+(g.plus?1:0),0),c=k=>S.guests.filter(g=>g.rsvp===k).length,sd=side(),list=S.guests.filter(g=>!gq||g.n.toLowerCase().includes(gq.toLowerCase()));
+return `<h2>Guests</h2><p class="lead">${S.guests.length} invitations · ${heads} people with plus-ones · ${c('Yes')} yes · ${c('No')} no · ${c('Invited')} waiting</p>
+<form class="form" id="addG"><textarea name="n" placeholder="Add names, one per line (paste a whole list)" required></textarea><div class="two"><select name="side">${sd.map(s=>`<option>${esc(s)}</option>`).join('')}</select><button>Add guests</button></div></form>
+${S.guests.length?`<input type="search" id="gq" placeholder="Search guests" value="${esc(gq)}" style="margin-bottom:8px">`+list.map(g=>`<div class="row"><input class="w" data-e="guests:${g.id}:n" value="${esc(g.n)}" aria-label="Name"><select data-e="guests:${g.id}:side" aria-label="Side">${sd.map(s=>`<option ${g.side===s?'selected':''}>${esc(s)}</option>`).join('')}</select><select data-e="guests:${g.id}:rsvp" aria-label="RSVP">${['Not sent','Invited','Yes','No'].map(s=>`<option ${g.rsvp===s?'selected':''}>${s}</option>`).join('')}</select><input data-e="guests:${g.id}:meal" value="${esc(g.meal)}" placeholder="Meal / dietary"><label class="s" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-e="guests:${g.id}:plus" ${g.plus?'checked':''}>+1</label><button class="x s" data-del="guests:${g.id}" aria-label="Delete">×</button></div>`).join(''):'<div class="empty">No guests yet. Paste your list above. Names on separate lines become separate guests.</div>'}`}
+const VC=['Venue','Caterer','Photographer','Videographer','Florist','Band / DJ','Hair & makeup','Cake','Officiant','Planner','Rentals','Transport','Stationery','Other'];
+function vendors(){return `<h2>Vendors</h2><p class="lead">Keep every quote and contact in one place. ${S.vendors.filter(v=>v.st==='Booked').length} booked of ${S.vendors.length}.</p>
+<form class="form" id="addV"><div class="two"><select name="cat">${VC.map(c=>`<option>${c}</option>`).join('')}</select><input name="n" placeholder="Business name" required><input name="c" placeholder="Phone, email or Instagram"><input name="cost" type="number" inputmode="decimal" placeholder="Quote"></div><button>Add vendor</button></form>
+${S.vendors.length?S.vendors.map(v=>`<div class="row"><select data-e="vendors:${v.id}:cat" aria-label="Type">${VC.map(c=>`<option ${v.cat===c?'selected':''}>${c}</option>`).join('')}</select><input class="w" data-e="vendors:${v.id}:n" value="${esc(v.n)}" aria-label="Name"><input data-e="vendors:${v.id}:c" value="${esc(v.c)}" placeholder="Contact"><input type="number" data-e="vendors:${v.id}:cost" value="${esc(v.cost)}" placeholder="Quote" aria-label="Quote"><select data-e="vendors:${v.id}:st" aria-label="Status">${['Researching','Contacted','Booked','Not a fit'].map(s=>`<option ${v.st===s?'selected':''}>${s}</option>`).join('')}</select><label class="s" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-e="vendors:${v.id}:dep" ${v.dep?'checked':''}>Deposit</label><button class="x s" data-del="vendors:${v.id}" aria-label="Delete">×</button></div>`).join(''):'<div class="empty">No vendors yet. Start with the venue and photographer. They book up first for August dates.</div>'}`}
+function imgField(){return `<label class="note">Screenshot (optional). You can also paste an image here<input name="img" type="file" accept="image/*"></label><img id="prev" class="prev" alt="Screenshot preview" ${pendingImg?'src="'+esc(pendingImg)+'"':'hidden'}>`}
+function setImg(u){pendingImg=u;const p=$('#prev');if(p){p.src=u;p.hidden=!u}}
+function inspo(){const cats=['All',...PINCATS],list=S.pins.filter(p=>pinF==='All'||p.cat===pinF);
+return `<h2>Inspiration</h2><p class="lead">Save reels, TikToks, Pinterest pins and websites here, with a category and a note. Add a screenshot so you can see the idea without opening the link. Tip: add this page to your home screen with #inspo at the end of the link, so it opens right here.</p>
+<form class="form" id="addP"><input name="u" type="url" placeholder="Paste a link: Instagram, TikTok, Pinterest, any website"><div class="two"><select name="cat">${PINCATS.map(c=>`<option>${c}</option>`).join('')}</select><input name="note" placeholder="What you love about it"></div>${imgField()}<button>Save idea</button></form>
+<div class="chips">${cats.map(c=>{const n=c==='All'?S.pins.length:S.pins.filter(p=>p.cat===c).length;return `<button class="chip ${pinF===c?'on':''}" data-pf="${esc(c)}">${esc(c)} ${n}</button>`}).join('')}</div>
+${list.length?`<div class="pins">${list.map(p=>`<div class="pin">${p.img&&p.img.startsWith('data:image/')?`<img src="${esc(p.img)}" alt="">`:`<div class="ph">${esc(platform(p.u))}</div>`}<div class="b"><span class="tag">${esc(platform(p.u))}</span><span class="tag">${esc(p.cat)}</span>${p.note?`<p style="margin:8px 0">${esc(p.note)}</p>`:''}${/^https:\/\//.test(p.u)?`<a href="${esc(p.u)}" target="_blank" rel="noopener">Open link</a>`:''}<div style="display:flex;gap:6px;margin-top:8px"><select data-e="pins:${p.id}:cat" aria-label="Category">${PINCATS.map(c=>`<option ${p.cat===c?'selected':''}>${c}</option>`).join('')}</select><button class="x" data-del="pins:${p.id}" aria-label="Delete">×</button></div></div></div>`).join('')}</div>`:'<div class="empty">Nothing saved here yet. In Instagram or TikTok tap Share → Copy link, then paste it above.</div>'}`}
+function day(){const d=[...S.day].sort((a,b)=>a.time.localeCompare(b.time));return `<h2>Day-of schedule</h2><p class="lead">A starting template. Change the times to fit your day, then share it with your coordinator and vendors.</p>
+<div class="sched">${d.map(x=>`<div class="t"><input type="time" data-e="day:${x.id}:time" value="${esc(x.time)}" aria-label="Time"></div><input data-e="day:${x.id}:w" value="${esc(x.w)}" aria-label="What happens"><button class="x" data-del="day:${x.id}" aria-label="Delete">×</button>`).join('')}</div>
+<p><button id="addD">Add a moment</button> <button class="ghost" id="copyD">Copy schedule</button></p>`}
+const ROLES=['Maid / matron of honour','Bridesmaid','Best man','Groomsman','Flower girl','Page boy','Usher','Other'];
+let who='';try{who=localStorage.getItem('w101who')||''}catch(e){}
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+function party(){const P=S.party,em=P.map(p=>p.email).filter(Boolean),ph=P.map(p=>p.phone).filter(Boolean);
+return `<h2>Wedding party</h2><p class="lead">One place for the bridesmaids and groomsmen: announcements everyone can read, plus everyone's contact details, sizes and jobs. Anyone who can sign in to the app can see and post here.</p>
+<h3>Announcements</h3><form class="form" id="addPost"><div class="two"><input name="who" placeholder="Your name" value="${esc(who)}" required><span></span></div><textarea name="text" placeholder="e.g. Dress fitting moved to Sat 3pm at the boutique. Bring your shoes!" required></textarea><button>Post</button></form>
+${S.posts.length?S.posts.map(m=>`<div class="pin" style="padding:14px"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b>${esc(m.who)}</b><span class="note">${ago(m.at)}</span><button class="x" style="margin-left:auto" data-del="posts:${m.id}" aria-label="Delete">×</button></div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(m.text)}</p></div>`).join(''):'<div class="empty">No announcements yet. Post the first update: dates, dress codes, who brings what.</div>'}
+<h3>People</h3><form class="form" id="addPP"><div class="two"><input name="n" placeholder="Name" required><select name="role">${ROLES.map(r=>`<option>${r}</option>`).join('')}</select><input name="phone" type="tel" placeholder="Phone"><input name="email" type="email" placeholder="Email"></div><button>Add person</button></form>
+${P.length?`<p style="display:flex;gap:8px;flex-wrap:wrap">${em.length?`<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="mailto:?bcc=${encodeURIComponent(em.join(','))}&subject=${encodeURIComponent('Wedding update')}">Email everyone</a>`:''}${ph.length?`<button class="chip" id="copyPh">Copy all phone numbers</button>`:''}</p>`+P.map(p=>`<div class="row"><input class="w" data-e="party:${p.id}:n" value="${esc(p.n)}" aria-label="Name"><select data-e="party:${p.id}:role" aria-label="Role">${ROLES.map(r=>`<option ${p.role===r?'selected':''}>${r}</option>`).join('')}</select><input type="tel" data-e="party:${p.id}:phone" value="${esc(p.phone)}" placeholder="Phone"><input type="email" data-e="party:${p.id}:email" value="${esc(p.email)}" placeholder="Email"><input data-e="party:${p.id}:size" value="${esc(p.size)}" placeholder="Outfit size"><input class="w" data-e="party:${p.id}:jobs" value="${esc(p.jobs)}" placeholder="Jobs, e.g. rings, speech, guest book"><label class="s" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-e="party:${p.id}:paid" ${p.paid?'checked':''}>Outfit paid</label>${p.phone?`<a class="s" href="sms:${esc(p.phone.replace(/[^\d+]/g,''))}" style="color:var(--acc)">Text</a>`:''}<button class="x s" data-del="party:${p.id}" aria-label="Delete">×</button></div>`).join(''):'<div class="empty">Add your bridesmaids and groomsmen to keep sizes, jobs and contacts together.</div>'}`}
+const V={home,checklist,budget,guests,vendors,inspo,day,party};
+function render(){const f=document.activeElement&&document.activeElement.id;const td=S.tasks.filter(t=>t.done).length,spent=S.cats.reduce((s,c)=>s+(+c.act||0),0),dl=daysLeft();
+$('#app').innerHTML=`<header class="hero"><div class="inv">${rings(td/(S.tasks.length||1),spent/(S.budget||1))}<h1 class="names">${esc(S.names)}</h1><div class="date">${wd().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
+<div class="big" style="margin-top:12px">${dl>0?dl:dl===0?'Today':'Married'}</div><div class="note">${dl>0?'days to go':dl===0?'is the day!':'congratulations'}</div>
+<div class="legend"><span><b>${Math.round(td/(S.tasks.length||1)*100)}%</b> checklist (gold ring)</span><span><b>${Math.round(spent/(S.budget||1)*100)}%</b> budget spent (rose ring)</span></div></div></header>
+<nav>${tabs.map(([k,n])=>`<a href="#${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav><main>${V[tab]()}</main><div class="status" id="st"></div>`;
+if(msg)status(msg,true);if(f&&document.getElementById(f))document.getElementById(f).focus()}
+function route(){const h=location.hash.slice(1);tab=V[h]?h:'home';render()}
+const find=(l,id)=>S[l].find(x=>x.id===id);
+document.addEventListener('change',e=>{const t=e.target;
+if(t.dataset.s){const v=t.value;change(()=>{S[t.dataset.s]=t.dataset.s==='budget'?+v||0:v})}
+else if(t.dataset.tick)change(()=>{find('tasks',t.dataset.tick).done=t.checked});
+else if(t.dataset.e){const[l,id,k]=t.dataset.e.split(':'),v=t.type==='checkbox'?t.checked:t.type==='number'?+t.value||0:t.value;change(()=>{const o=find(l,id);if(o)o[k]=v})}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.name==='img'&&t.files[0]){try{setImg(await shrink(t.files[0]))}catch(x){status('That image could not be read',false)}}});
+document.addEventListener('paste',async e=>{if(!$('#prev'))return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(!it)return;e.preventDefault();try{setImg(await shrink(it.getAsFile()));status('Screenshot added',false)}catch(x){status('That image could not be read',false)}});
+document.addEventListener('input',e=>{if(e.target.id==='gq'){gq=e.target.value;render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-pf]');if(!b)return;
+if(b.id==='undo')return undo();
+if(b.dataset.del){const[l,id]=b.dataset.del.split(':');change(()=>{S[l]=S[l].filter(x=>x.id!==id)});status('Deleted',true)}
+if(b.dataset.pf){pinF=b.dataset.pf;render()}
+if(b.id==='addCat')change(()=>S.cats.push({id:uid(),n:'New category',est:0,act:0,paid:false}));
+if(b.id==='split')change(()=>S.cats.forEach(c=>{const m=CATS.find(x=>x[0]===c.n);if(m)c.est=Math.round(S.budget*m[1]/100)}));
+if(b.id==='addD')change(()=>S.day.push({id:uid(),time:'12:00',w:'New moment'}));
+if(b.id==='copyPh')navigator.clipboard.writeText(S.party.filter(p=>p.phone).map(p=>p.n+': '+p.phone).join('\n')).then(()=>status('Phone numbers copied',false),()=>status('Copy blocked',false));
+if(b.id==='copyD'){const txt=[...S.day].sort((a,b)=>a.time.localeCompare(b.time)).map(x=>x.time+'  '+x.w).join('\n');navigator.clipboard.writeText(S.names+' — '+S.date+'\n\n'+txt).then(()=>status('Schedule copied',false),()=>status('Copy blocked by the browser',false))}});
+function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.65))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+if(f.id==='addPost'){who=d.who.trim();try{localStorage.setItem('w101who',who)}catch(e){}change(()=>S.posts.unshift({id:uid(),who,text:d.text.trim(),at:Date.now()}))}
+if(f.id==='addPP')change(()=>S.party.push({id:uid(),n:d.n.trim(),role:d.role,phone:d.phone||'',email:d.email||'',size:'',jobs:'',paid:false}));
+if(f.id==='addTask')change(()=>S.tasks.push({id:uid(),t:d.t.trim(),m:+d.m,done:false}));
+if(f.id==='addG'){const ns=d.n.split('\n').map(s=>s.trim()).filter(Boolean);change(()=>ns.forEach(n=>S.guests.push({id:uid(),n,side:d.side,rsvp:'Not sent',meal:'',plus:false})))}
+if(f.id==='addV')change(()=>S.vendors.push({id:uid(),cat:d.cat,n:d.n.trim(),c:d.c||'',cost:+d.cost||0,st:'Researching',dep:false}));
+if(f.id==='addP'||f.id==='addQ'){const img=pendingImg;if(!d.u&&!img){status('Paste a link or add a screenshot',false);return}
+const cat=d.cat||guess((d.note||'')+' '+(d.u||''));pendingImg='';
+change(()=>S.pins.unshift({id:uid(),u:(d.u||'').trim(),cat,note:d.note||'',img}));if(f.id==='addQ')status('Saved to Inspiration → '+cat,true)}});
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});route();
+const sh=new URLSearchParams(location.search);if(sh.has('url')||sh.has('text')){const txt=(sh.get('url')||'')+' '+(sh.get('text')||'')+' '+(sh.get('title')||''),u=(txt.match(/https?:\/\/\S+/)||[''])[0];history.replaceState(null,'',location.pathname+'#home');tab='home';render();const q=$('#addQ');if(q){q.u.value=u;q.note.value=(sh.get('title')||'').slice(0,120);q.scrollIntoView();status('Shared link ready. Add a screenshot or tap Save idea',true)}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{const cfg=window.WEDDING_CONFIG||{};if(!window.supabase||!cfg.supabaseUrl)return;
+sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});
+const {data:{session}}=await sb.auth.getSession();
+if(!session){const L=$('#login'),cl=sb;sb=null;L.hidden=false;$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lMsg').textContent='Signing in…';const {error}=await cl.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});if(error){$('#lMsg').textContent=/invalid/i.test(error.message)?'Wrong email or password.':'Could not sign in. Check your connection.';return}location.reload()});return}
+await pull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})})();
+}</script></body></html>
