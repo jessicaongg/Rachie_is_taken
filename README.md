@@ -2,7 +2,7 @@
 
 A wedding planner that installs on your phone: countdown, venues & times, month-by-month checklist with deadlines (wedding, honeymoon, new home), budget & expenses with deposit + instalment payment plans, guests (RSVPs, addresses, gifts & thank-yous) and a seating plan, vendors, inspiration board for TikTok / Instagram / website links, pre-wedding shoot, music, honeymoon, house renovation, door & thank-you gifts, documents (emcee script, contracts, files), lists, notes, a bridal & groom party page (to-do checklist, outfit board, previews of the bride's-side and groom's-side views), a gatecrash plan only the bride and her bridesmaids can see, a Memories photo album, a detailed day-of run sheet, Be still (daily verse, prayer, journal), search, backup / restore, and Excel import/export for every section (`wedding-101-template.xlsx`).
 
-Who sees what once sign-in is on: the bride (owner) sees everything; a co-planner such as the groom (planner) sees the whole plan except the gatecrash; bridesmaids and groomsmen see only their page, and the bride's side also sees the gatecrash while the bride has it switched on. The database enforces this (see `supabase-setup.sql`).
+Who sees what once sign-in is on: the bride (owner) sees everything; a co-planner such as the groom (planner) sees the whole plan except the gatecrash; bridesmaids and groomsmen see only their page, with their own to-dos plus their side's and everyone's (bridesmaids never see the groom's side and vice versa); the bride's side also sees the gatecrash while the bride has it switched on, and has a private hen's night space (date vote, ideas, to-dos, cost split, chat) that the bride herself cannot open. The database enforces this (see `supabase-setup.sql`).
 
 Uploaded documents and Memories photos are kept on the device that uploaded them (not in backups or the cloud). Save a link (e.g. Google Drive) to share a file with the wedding party.
 
@@ -26,4 +26,4 @@ Uploaded documents and Memories photos are kept on the device that uploaded them
 5. Project Settings → API: copy the Project URL and the publishable (anon) key into `config.js`. Never use the secret / service_role key.
 
 ### Inviting the wedding party
-The bride opens Wedding party → Create invite link → Copy → sends it to the group chat. People create an account and ask to join; they appear under "Waiting to join" until she picks their role and approves. Making a new link stops the old one working.
+The bride opens Wedding party → Create invite link → Copy → sends it to the group chat. People create an account and ask to join; they appear under "Waiting to join" until she picks their role and side and approves. Each approved person gets their own tab under the to-do checklist with their name, details and personal to-dos. Making a new link stops the old one working.

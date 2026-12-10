@@ -3,7 +3,9 @@
 --   owner   (the bride only): everything, including the gatecrash plan, and who can sign in.
 --   planner (a co-planner, e.g. the groom): the whole plan, but never the gatecrash plan or the member list.
 --   party   (bridesmaids, groomsmen): only the wedding-party page the bride chooses to share, plus announcements.
+--           Bridesmaids (bride's side) see to-dos for everyone and for the bride's side; groomsmen only everyone's and the groom's side.
 --           Members on the bride's side also see the gatecrash plan, but only while the bride has switched it on.
+--           Members on the bride's side also share a private hen's night space that the bride herself can never read.
 --   pending (joined with the invite link, not approved yet): nothing.
 -- The only thing to edit below is the bride's email at the very bottom.
 
@@ -25,6 +27,16 @@ create table if not exists plan   (id text primary key, data jsonb not null, upd
 create table if not exists shared (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
 create table if not exists bridal (id text primary key, data jsonb not null, visible boolean not null default false, updated_at timestamptz not null default now());
 create table if not exists ticks (task_id text primary key, scope text not null default 'all', done boolean not null default false, by_name text, at timestamptz not null default now());
+create table if not exists hens (
+  id bigint generated always as identity primary key,
+  kind text not null check (kind in ('date', 'idea', 'todo', 'cost', 'msg', 'vote')),
+  data jsonb not null default '{}' check (pg_column_size(data) < 8000),
+  ref bigint references hens(id) on delete cascade,
+  who text not null default '' check (length(who) <= 80),
+  author text not null default lower(auth.jwt() ->> 'email'),
+  created_at timestamptz not null default now()
+);
+create unique index if not exists hens_one_vote on hens (ref, author) where kind = 'vote';
 create table if not exists posts (
   id bigint generated always as identity primary key,
   who text not null check (length(who) between 1 and 80),
@@ -40,6 +52,7 @@ alter table posts   enable row level security;
 alter table settings enable row level security;
 alter table bridal  enable row level security;
 alter table ticks   enable row level security;
+alter table hens    enable row level security;
 
 create or replace function my_role() returns text
 language sql stable security definer set search_path = public as $$
@@ -57,10 +70,15 @@ language plpgsql security definer set search_path = public as $$
 declare r text := my_role(); sc text;
 begin
   if r is null then raise exception 'not allowed'; end if;
-  if exists (select 1 from shared, jsonb_array_elements(coalesce(data->'ptasks', '[]')) t where shared.id = 'main' and t->>'id' = tid) then sc := 'all';
+  -- To-dos live in three rows: 'main' (everyone), 'bride' and 'groom'. You can only tick one on a row you can read.
+  select case when shared.id = 'main' then 'all' else shared.id end into sc
+    from shared, jsonb_array_elements(coalesce(data->'ptasks', '[]')) t
+   where t->>'id' = tid and (shared.id = 'main' or r in ('owner', 'planner') or shared.id = my_side())
+   limit 1;
+  if sc is not null then null;
   elsif (r = 'owner' or my_side() = 'bride')
     and exists (select 1 from bridal, jsonb_array_elements(coalesce(data->'prep', '[]') || coalesce(data->'games', '[]')) t
-                where bridal.id = 'main' and (bridal.visible or r = 'owner') and t->>'id' = tid) then sc := 'bride';
+                where bridal.id = 'main' and (bridal.visible or r = 'owner') and t->>'id' = tid) then sc := 'gc';
   else raise exception 'no such task'; end if;
   insert into ticks (task_id, scope, done, by_name, at) values (tid, sc, d, left(nm, 80), now())
   on conflict (task_id) do update set done = excluded.done, by_name = excluded.by_name, at = now(), scope = excluded.scope;
@@ -115,7 +133,8 @@ create policy "owner changes plan" on plan for update to authenticated using (my
 drop policy if exists "members read shared" on shared;
 drop policy if exists "owner adds shared"   on shared;
 drop policy if exists "owner changes shared" on shared;
-create policy "members read shared"  on shared for select to authenticated using (my_role() is not null);
+create policy "members read shared"  on shared for select to authenticated
+  using (my_role() in ('owner', 'planner') or (my_role() = 'party' and (id = 'main' or id = my_side())));
 create policy "owner adds shared"    on shared for insert to authenticated with check (my_role() in ('owner', 'planner'));
 create policy "owner changes shared" on shared for update to authenticated using (my_role() in ('owner', 'planner')) with check (my_role() in ('owner', 'planner'));
 
@@ -129,10 +148,26 @@ create policy "bride side reads bridal" on bridal for select to authenticated
 create policy "bride adds bridal"    on bridal for insert to authenticated with check (my_role() = 'owner');
 create policy "bride changes bridal" on bridal for update to authenticated using (my_role() = 'owner') with check (my_role() = 'owner');
 
--- To-do ticks: everyone on the list sees ticks for shared to-dos; gatecrash ticks only the bride's side. Written only through tick_task().
+-- To-do ticks: you see ticks for the to-dos you can see. Gatecrash ticks ('gc'): the bride and her side only. Written only through tick_task().
 drop policy if exists "members read ticks" on ticks;
 create policy "members read ticks" on ticks for select to authenticated
-  using (my_role() is not null and (scope = 'all' or my_role() = 'owner' or (my_role() = 'party' and my_side() = 'bride')));
+  using (scope = 'all' and my_role() is not null
+      or scope in ('bride', 'groom') and (my_role() in ('owner', 'planner') or (my_role() = 'party' and my_side() = scope))
+      or scope = 'gc' and (my_role() = 'owner' or (my_role() = 'party' and my_side() = 'bride')));
+
+-- Hen's night: only the bride's side of the wedding party. The bride (owner) and co-planners are not let in.
+create or replace function hens_ok() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(my_role() = 'party' and my_side() = 'bride', false)
+$$;
+drop policy if exists "hens read"   on hens;
+drop policy if exists "hens add"    on hens;
+drop policy if exists "hens change" on hens;
+drop policy if exists "hens remove" on hens;
+create policy "hens read"   on hens for select to authenticated using (hens_ok());
+create policy "hens add"    on hens for insert to authenticated with check (hens_ok() and author = lower(auth.jwt() ->> 'email'));
+create policy "hens change" on hens for update to authenticated using (hens_ok() and kind not in ('vote', 'msg')) with check (hens_ok() and kind not in ('vote', 'msg'));
+create policy "hens remove" on hens for delete to authenticated using (hens_ok() and (kind not in ('vote', 'msg') or author = lower(auth.jwt() ->> 'email')));
 
 -- Announcements: everyone on the list reads and posts; you can delete your own, owners can delete any.
 drop policy if exists "members read posts"  on posts;
