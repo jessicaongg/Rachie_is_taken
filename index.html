@@ -84,8 +84,8 @@ button.x{background:transparent;color:var(--mute);padding:8px 10px;min-width:44p
 .sheet>div{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:80vh;overflow:auto}
 .sheet a{background:var(--blush);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink);min-height:72px}.sheet a small{display:block;color:var(--mute);font-size:13px}
 .sheet a.on{outline:2px solid var(--acc)}
-@media(max-width:899px){:root{--bn:64px}body{padding-bottom:calc(var(--bn) + env(safe-area-inset-bottom))}nav.top{display:none}}
-@media(min-width:900px){.bnav,.sheet{display:none}nav.top{position:sticky;top:0;z-index:7;background:var(--bg);max-width:none;justify-content:center;margin-top:40px;padding-block:8px;flex-wrap:wrap}.mini+nav.top{margin-top:0}}
+@media(max-width:1023px){:root{--bn:64px}body{padding-bottom:calc(var(--bn) + env(safe-area-inset-bottom))}.side{display:none}}
+@media(min-width:1024px){.bnav,.sheet,.mini{display:none}}
 /* faith */
 .verse{margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
 .verse blockquote{margin:6px 0 8px;font-family:"Cormorant Garamond",serif;font-size:clamp(21px,3vw,25px);line-height:1.3;text-wrap:pretty}
@@ -100,7 +100,7 @@ button.x{background:transparent;color:var(--mute);padding:8px 10px;min-width:44p
 @media(max-width:600px){.rt{min-width:0;font-size:15px;max-width:64px;white-space:normal;line-height:1.2}}
 /* seating */
 .tray{background:var(--blush);border-radius:12px;padding:12px 14px;margin-bottom:16px;position:sticky;top:64px;z-index:5;max-height:44vh;overflow:auto}
-@media(min-width:900px){.tray{top:110px}}
+@media(min-width:1024px){.tray{top:12px}}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px;margin-bottom:16px}
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .tplan{position:relative;margin:6px auto 10px}.tplan.round{width:min(100%,270px);aspect-ratio:1}.tplan.long{height:150px}
@@ -187,6 +187,17 @@ button:active,.chip:active,.cards a:active,.sheet a:active,details.add>summary:a
 .gcbox{background:linear-gradient(160deg,#f6e5df,var(--card));border:1px solid #e3c3b8;border-radius:16px;padding:6px 16px 14px;margin:18px 0}.gcbox>h3{margin-top:12px}.gcon{border:1px solid var(--gold)}
 .pin>.rt{flex:none;width:70px;min-width:70px;max-width:70px;line-height:1.2;white-space:normal}
 .ideas{border-style:dashed;border-color:var(--gold)}.task.idea select.place{width:auto;max-width:46%;min-height:38px;font-size:14px;padding:4px 8px}
+/* computer + tablet */
+.side{position:fixed;left:0;top:0;bottom:0;width:256px;overflow-y:auto;background:color-mix(in srgb,var(--card) 92%,transparent);border-right:1px solid var(--line);padding:22px 14px 28px;z-index:8;scrollbar-width:thin}
+.sbrand{display:block;text-decoration:none;color:var(--ink);padding:4px 10px 16px;margin-bottom:6px;border-bottom:1px solid var(--line)}.sbrand b{display:block;font:600 26px/1.1 "Cormorant Garamond",serif}.sbrand span{font-size:13px;color:var(--mute)}
+.side h4{margin:16px 10px 4px;font:600 11px/1.2 Figtree,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.side a:not(.sbrand){display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px;transition:background-color .2s,color .2s}
+.side a svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.side a:hover{background:var(--blush)}.side a.on{background:var(--wine);color:#fff}.side a.on svg{stroke:#fff}
+@media(min-width:1024px){body.withside{padding-left:256px}main{max-width:1000px;padding:36px 48px 80px}.hero{padding-top:40px}.status{left:calc(50% + 128px)}
+ .cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}h2{font-size:38px}}
+@media(min-width:600px) and (max-width:1023px){.bnav{justify-content:center}.bnav a,.bnav button{max-width:110px}.sheet{align-items:center;justify-content:center}.sheet>div{max-width:620px;border-radius:20px;grid-template-columns:1fr 1fr 1fr;max-height:86vh}main{padding-inline:40px}}
+@media(min-width:1400px){main{max-width:1080px}}
 </style></head><body><div id="app"><p style="padding:40px;text-align:center">Loading your wedding planner…</p></div>
 <div id="login" hidden style="position:fixed;inset:0;background:var(--band);display:grid;place-items:center;padding:16px;z-index:20"><form id="loginForm" class="inv" style="transform:none;display:grid;gap:12px;text-align:start;max-width:380px;width:100%"><h1 class="names" style="text-align:center">Wedding 101</h1><p id="lInv" class="note" style="text-align:center;margin:0" hidden>You've been invited to the wedding party. Create an account to join.</p><label>Email<input id="lEmail" type="email" autocomplete="username" required></label><label>Password<input id="lPass" type="password" autocomplete="current-password" required></label><button id="lBtn">Sign in</button><button type="button" class="ghost" id="lMode">New here? Create an account</button><p id="lMsg" class="note" style="margin:0"></p></form></div>
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -762,7 +773,7 @@ if(!el){el=document.createElement('div');el.id='wall';el.setAttribute('aria-hidd
 if(el.dataset.k!==String(w.img.length)+w.img.slice(-24)){el.style.backgroundImage=`url("${w.img}")`;el.dataset.k=String(w.img.length)+w.img.slice(-24)}
 el.style.setProperty('--fade',w.fade??.72);document.body.classList.add('has-wall')}
 const heroBg=()=>{const w=S.wall;if(!w||!w.img||w.where!=='home')return'';const a=Math.round((w.fade??.72)*100);return ` style="background:linear-gradient(color-mix(in srgb,var(--band) ${a}%,transparent),color-mix(in srgb,var(--band) ${a}%,transparent)),url('${w.img}') center/cover"`};
-function render(){setTimeout(applyWall,0);const f=document.activeElement&&document.activeElement.id;
+function render(){setTimeout(applyWall,0);document.body.classList.remove('withside');const f=document.activeElement&&document.activeElement.id;
 if(!ready){$('#app').innerHTML='<p style="padding:40px;text-align:center">Loading your wedding planner…</p>';return}
 if(role==='none'){$('#app').innerHTML=`<header class="hero"><div class="inv"><h1 class="names">Join the wedding party</h1><div class="date">Signed in as ${esc(me)}</div></div></header><main style="margin-top:40px"><p class="lead">Tell the couple who you are. They'll approve you and you'll see the wedding party page.</p><form class="form" id="join"><label>Your name<input name="nm" required autocomplete="name"></label><label>Phone<input name="ph" type="tel" autocomplete="tel"></label><label>Outfit size (optional)<input name="sz"></label><label>Invite code<input name="code" value="${esc(joinCode)}" required></label><button>Ask to join</button></form><button class="ghost" id="signOut">Sign out</button></main><div class="status" id="st"></div>`;if(msg)status(msg,true);return}
 if(role==='pending'){$('#app').innerHTML=`<header class="hero"><div class="inv"><h1 class="names">Almost there${myName?', '+esc(myName):''}</h1><div class="date">Waiting for the couple to approve you</div></div></header><main style="margin-top:40px"><p class="lead">You'll see the wedding party page as soon as you're approved. Check back soon.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button id="recheck">Check again</button><button class="ghost" id="signOut">Sign out</button></p></main><div class="status" id="st"></div>`;return}
@@ -776,7 +787,8 @@ const head=tab==='home'?`<header class="hero${ent?' enter':''}"${heroBg()}><a hr
 <div class="big" style="margin-top:12px">${dl>0?dl:dl===0?'Today':'Married'}</div><div class="note">${dl>0?'days to go':dl===0?'is the day!':'congratulations'}</div>
 <div class="legend"><span><b>${Math.round(td/(S.tasks.length||1)*100)}%</b> checklist (left ring)</span><span><b>${Math.round(spent/(S.budget||1)*100)}%</b> budget used (right ring)</span></div></div></header>`:`<header class="mini"><b>${esc(S.names)}</b><span>${dl>0?dl+' days to go':dl===0?'Today!':'Married'}</span><a href="#settings" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></header>`;
 const isMore=!MAIN.includes(tab);
-$('#app').innerHTML=head+`<nav class="top">${tabs.filter(([k])=>k!=='gatecrash'||role==='owner').map(([k,n])=>`<a href="#${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav><main class="${ent?'enter':''}">${xinj(V[tab]())}</main>
+document.body.classList.add('withside');
+$('#app').innerHTML=head+`<aside class="side" aria-label="Sections"><a class="sbrand" href="#home"><b>${esc(S.names)}</b><span>${dl>0?dl+' days to go':dl===0?'Today!':'Married'}</span></a>${[['',['home','checklist','budget','guests','peace']],...MGROUPS].map(([g,ks])=>(g?`<h4>${g}</h4>`:'')+ks.filter(k=>k!=='gatecrash'||role==='owner').map(k=>`<a href="#${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]||MI[k]||''}</svg>${esc((tabs.find(t=>t[0]===k)||[k,k])[1])}</a>`).join('')).join('')}</aside><main class="${ent?'enter':''}">${xinj(V[tab]())}</main>
 <nav class="bnav${ent?' enter':''}" aria-label="Sections">${MAIN.map(k=>`<a href="#${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24">${IC[k]}</svg>${label[k]}</a>`).join('')}<button id="moreBtn" class="${isMore?'on':''}" aria-expanded="${more}"><svg viewBox="0 0 24 24">${IC.more}</svg>${isMore?esc({music:'Music',party:'Party',reno:'Renovation',day:'Run sheet',shoot:'Shoot',gifts:'Gifts',seating:'Seating',inspo:'Ideas',honeymoon:'Honeymoon',docs:'Docs',gatecrash:'Gatecrash',memories:'Memories'}[tab]||(MORE.find(m=>m[0]===tab)||['','More'])[1]):'More'}</button></nav>
 ${more?`<div class="sheet${shOpen?' in':''}" id="sheet"><div role="menu"><span class="grab" aria-hidden="true"></span>${MGROUPS.map(([g,ks])=>`<h4>${g}</h4>`+ks.map(k=>{const m=MORE.find(x=>x[0]===k);return m&&(k!=='gatecrash'||role==='owner')?`<a href="#${k}" class="${tab===k?'on':''}" role="menuitem" title="${esc(m[2])}" style="--i:${MGROUPS.flatMap(x=>x[1]).indexOf(k)}"><svg viewBox="0 0 24 24" aria-hidden="true">${MI[k]}</svg><b>${m[1]}</b></a>`:''}).join('')).join('')}</div></div>`:''}
 <div class="status" id="st"></div>`;
