@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Wedding 101</title><meta name="claude:search" content="A wedding planning app: countdown to the big day, a month-by-month checklist, budget and expense tracker with payment due dates, guest list with RSVPs, seating, gifts and thank-yous, lists, notes, search, backup, vendor list, wedding party contacts and announcements, day-of schedule and an inspiration board for saved Instagram, TikTok and website links sorted by category. Styled like an elegant cream-and-cinnamon autumn wedding invitation with two interlocking rings showing progress. Also known as a wedding planner, organiser or bridal checklist."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f3e7d4"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet"><style id="css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Wedding 101</title><meta name="claude:search" content="A wedding planning app: countdown to the big day, a month-by-month checklist, budget and expense tracker with payment due dates, guest list with RSVPs, seating, gifts and thank-yous, lists, notes, search, backup, vendor list, wedding party contacts and announcements, day-of schedule, a daily Bible verse, a quiet breathing and prayer space, and an inspiration board for saved Instagram, TikTok and website links sorted by category. Styled like an elegant cream wedding invitation with two interlocking rings showing progress. Also known as a wedding planner, organiser or bridal checklist."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f2e6d0"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet"><style id="css">
 /* VOICE tender, calm, organised: a friend who has done this before
    IDEA the invitation suite: a card on a wine band, then neat tabbed inserts
    PICTURE two interlocking gold rings that fill as checklist and budget progress
-   COLOUR light autumn creams: sand band, ivory ground, caramel #a0612e buttons, honey accent; espresso at night
+   COLOUR creams: cream ground, buttercream band, latte #8a6a45 buttons, soft gold accent; espresso at night
    TYPE Cormorant Garamond titles + Jost body; LAYOUT centred card, tabs, single calm column */
-:root{color-scheme:light dark;--bg:light-dark(#fefcf8,#1b140f);--ink:light-dark(#4a3626,#f4e9da);--mute:light-dark(#8f7a66,#bba48c);--wine:light-dark(#a0612e,#7a4a26);--band:light-dark(#f3e7d4,#2e2219);--blush:light-dark(#f8f0e3,#2c2018);--card:light-dark(#fffefb,#241a13);--gold:light-dark(#d1a24c,#dcae5a);--line:light-dark(#efe3d1,#45352a);--acc:light-dark(#a0612e,#e8a66c);--warn:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf5ea,#1c1611);--ink:light-dark(#4b3c2c,#f3e9d8);--mute:light-dark(#8c7a63,#bcaa90);--wine:light-dark(#8a6a45,#7d5f3e);--band:light-dark(#f2e6d0,#2c2219);--blush:light-dark(#f6ecda,#2a2119);--card:light-dark(#fffaf1,#241c15);--gold:light-dark(#c9a25e,#d9b46e);--line:light-dark(#eadcc3,#44372a);--acc:light-dark(#8a6a45,#e3be86);--warn:light-dark(#b3261e,#ff8a80)}
 :root{--bn:0px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -81,6 +81,15 @@ button.x{background:transparent;color:var(--mute);padding:8px 10px;min-width:44p
 .sheet a.on{outline:2px solid var(--acc)}
 @media(max-width:899px){:root{--bn:64px}body{padding-bottom:calc(var(--bn) + env(safe-area-inset-bottom))}nav.top{display:none}}
 @media(min-width:900px){.bnav,.sheet{display:none}nav.top{position:sticky;top:0;z-index:7;background:var(--bg);max-width:none;justify-content:center;margin-top:40px;padding-block:8px;flex-wrap:wrap}.mini+nav.top{margin-top:0}}
+/* faith */
+.verse{margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.verse blockquote{margin:6px 0 8px;font-family:"Cormorant Garamond",serif;font-size:clamp(21px,3vw,25px);line-height:1.3;text-wrap:pretty}
+.verse figcaption{color:var(--acc);font-weight:500}
+.verse-sm{text-align:center;font-family:"Cormorant Garamond",serif;font-size:21px;margin:4px 0 14px}
+.breath{position:relative;height:min(78vw,320px);display:grid;place-items:center;margin:8px 0}
+.breath .ring{position:absolute;width:min(78vw,320px);height:min(78vw,320px);border-radius:50%;background:radial-gradient(circle at 50% 40%,var(--card),var(--blush) 60%,var(--band));border:2px solid var(--gold);box-shadow:0 10px 40px rgba(150,110,60,.18)}
+.breath .cue{position:relative;text-align:center;display:grid;gap:4px}.breath .cue b{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.breath .ring{transition:none!important;transform:scale(.8)!important}}
 /* dashboard cards */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:8px}
 .cards a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink);min-height:84px}
@@ -114,10 +123,10 @@ const T=(m,list)=>list.map(t=>({id:uid(),t,m,done:false}));
 const CATS=[['Venue & catering',45],['Photo & video',12],['Attire & beauty',8],['Flowers & decor',8],['Music & entertainment',7],['Rings',3],['Stationery',2],['Cake',2],['Transport',2],['Favours & gifts',2],['Officiant & licence',1],['Buffer for surprises',8]];
 const PINCATS=['Dress & attire','Hair & makeup','Flowers','Decor & tables','Venue','Cake & food','Music','Photo ideas','Stationery','Other'];
 function seed(){return{v:1,saved:0,names:'Kevin & Rachel',date:'2027-08-14',budget:30000,cur:'$',
-tasks:[...T(8,['Agree on total budget and top 3 priorities','Draft the guest list (must-invite vs nice-to-have)','Book the venue','Book officiant','Book photographer','Decide on a planner or day-of coordinator','Start a wedding website']),
+tasks:[...T(8,['Agree on total budget and top 3 priorities','Draft the guest list (must-invite vs nice-to-have)','Book the venue','Book officiant','Book photographer','Decide on a planner or day-of coordinator','Book pre-marital counselling with your pastor','Start a wedding website']),
 ...T(6,['Send save-the-dates','Book caterer (if not included with venue)','Book band or DJ','Book florist','Shop for wedding dress / attire','Reserve hotel room block for guests','Book hair & makeup','Set up gift registry']),
 ...T(4,['Order invitations','Book rentals (chairs, linens, lighting)','Order the cake','Plan honeymoon and check passports','Book transport','Choose wedding party outfits','Buy wedding rings']),
-...T(2,['Mail invitations (6–8 weeks before)','Dress fittings','Write vows','Final menu tasting','Check marriage licence rules and apply']),
+...T(4,['Meet your pastor to plan the order of service']),...T(2,['Choose Bible readings, hymns and who will read','Mail invitations (6–8 weeks before)','Dress fittings','Write vows','Final menu tasting','Check marriage licence rules and apply']),
 ...T(1,['Chase missing RSVPs','Give final headcount to caterer','Make seating chart','Send day-of timeline to vendors','Make final vendor payments','Break in wedding shoes']),
 ...T(0.25,['Confirm arrival times with every vendor','Pack an emergency kit (pins, stain pen, painkillers)','Prepare tip envelopes','Hand décor and items to coordinator','Rest, hydrate, sleep early']),
 ...T(-0.5,['Send thank-you notes','Return rentals','Update name on documents (if changing)'])],
@@ -130,8 +139,10 @@ if(!S)S=seed();
 function fix(S){S.party=S.party||[];S.posts=S.posts||[];S.share=S.share||{date:true,day:true,people:true,contact:true,size:true,jobs:true,paid:false};
 if(!S.exp){S.exp=[];S.cats.forEach(c=>{if(+c.act>0)S.exp.push({id:uid(),date:'',item:'Earlier spending',cat:c.id,ven:'',amt:+c.act,st:c.paid?'Paid':'Due',due:'',who:''})})}
 if(!S.lists)S.lists=[['Music: must play',['First dance song','Walking down the aisle','Last song of the night']],['Music: do not play',[]],['Photo shot list',['Getting ready details (dress, rings, shoes)','First look','Couple with each set of parents','Whole wedding party','Grandparents','Ring exchange close-up','First dance','Cake cutting','Send-off']],['Emergency kit',['Safety pins & sewing kit','Stain remover pen','Painkillers & plasters','Tissues & blotting papers','Phone charger','Snacks & water','Spare earring backs','Deodorant & mints']],['Bring on the day',['Rings','Vows','Marriage licence & ID','Vendor tip envelopes','Guest book & pens','Cake knife','Decorations & signage']],['Honeymoon packing',['Passports','Travel insurance','Adapters','Medications']]].map(([name,it])=>({id:uid(),name,items:it.map(t=>({id:uid(),t,done:false}))}));
-if(!S.notes)S.notes=[['Marriage licence','Where to apply, documents needed, deadline, appointment date…'],['Ceremony','Officiant, readings, order of ceremony, vows…'],['Guest accommodation','Hotel block, booking code, cut-off date, shuttle times…'],['Honeymoon','Flights, hotels, confirmation numbers…'],['Key contacts','Venue coordinator, planner, family point people…'],['Decisions made','Colours, theme, things we agreed…']].map(([title,ph])=>({id:uid(),title,body:'',ph}));
+if(!S.notes)S.notes=[['Marriage licence','Where to apply, documents needed, deadline, appointment date…'],['Ceremony','Pastor / officiant, Bible readings and readers, hymns, order of service, vows…'],['Guest accommodation','Hotel block, booking code, cut-off date, shuttle times…'],['Honeymoon','Flights, hotels, confirmation numbers…'],['Key contacts','Venue coordinator, planner, family point people…'],['Decisions made','Colours, theme, things we agreed…']].map(([title,ph])=>({id:uid(),title,body:'',ph}));
 if(S.names==='Partner 1 & Partner 2')S.names='Kevin & Rachel';if(S.setupDone==null)S.setupDone=false;
+if(!S.faith){S.faith=1;if(!S.tasks.some(t=>/pastor/i.test(t.t)))S.tasks.push({id:uid(),t:'Book pre-marital counselling with your pastor',m:8,done:false},{id:uid(),t:'Meet your pastor to plan the order of service',m:4,done:false},{id:uid(),t:'Choose Bible readings, hymns and who will read',m:2,done:false});if(!S.lists.some(l=>/hymn/i.test(l.name)))S.lists.splice(2,0,{id:uid(),name:'Hymns & worship songs',items:['Processional','Hymn during the ceremony','Song during signing of the register','Recessional'].map(t=>({id:uid(),t,done:false}))})}
+S.journal=S.journal||[];
 S.guests.forEach(g=>{for(const k of ['phone','addr','table','gift'])if(g[k]==null)g[k]='';if(g.thanked==null)g.thanked=false});return S}
 fix(S);
 const CLOUD=!!(window.WEDDING_CONFIG&&window.WEDDING_CONFIG.supabaseUrl&&window.WEDDING_CONFIG.loginOn!==false);let ready=!CLOUD,role='owner',me='',SV=null,RP=[],client=null,MB=[],inviteCode='',myName='';
@@ -178,7 +189,67 @@ ${P.length?`<h3>The party</h3>`+P.map(p=>`<div class="pin" style="padding:14px">
 ${D.length?`<h3>On the day</h3><div class="sched">${D.map(x=>`<div class="t" style="font-family:'Cormorant Garamond',serif;font-size:22px">${esc(x.time)}</div><div>${esc(x.w)}</div><span></span>`).join('')}</div>`:''}
 <p style="margin-top:32px"><button class="ghost" id="signOut">Sign out</button></p></main><div class="status" id="st"></div>`}
 function status(t,u){msg=t;const el=$('#st');if(el)el.innerHTML=t?esc(t)+(u&&hist.length?' <button id="undo">Undo</button>':(hist.length?' <button id="undo">Undo</button>':'')):'';clearTimeout(status.h);if(!u)status.h=setTimeout(()=>{msg='';if($('#st'))$('#st').innerHTML=''},3000)}
-const tabs=[['home','Home'],['checklist','Checklist'],['budget','Budget & expenses'],['guests','Guests'],['vendors','Vendors'],['inspo','Inspiration'],['lists','Lists'],['notes','Notes'],['party','Wedding party'],['day','Day-of'],['settings','Settings']];
+const tabs=[['home','Home'],['checklist','Checklist'],['budget','Budget & expenses'],['guests','Guests'],['vendors','Vendors'],['inspo','Inspiration'],['lists','Lists'],['notes','Notes'],['party','Wedding party'],['day','Day-of'],['peace','Be still'],['settings','Settings']];
+const VERSES=[
+['Love','Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up.','1 Corinthians 13:4'],
+['Love','Beareth all things, believeth all things, hopeth all things, endureth all things.','1 Corinthians 13:7'],
+['Love','And now abideth faith, hope, charity, these three; but the greatest of these is charity.','1 Corinthians 13:13'],
+['Love','Let all your things be done with charity.','1 Corinthians 16:14'],
+['Love','And above all these things put on charity, which is the bond of perfectness.','Colossians 3:14'],
+['Love','With all lowliness and meekness, with longsuffering, forbearing one another in love; endeavouring to keep the unity of the Spirit in the bond of peace.','Ephesians 4:2–3'],
+['Love','We love him, because he first loved us.','1 John 4:19'],
+['Love','Many waters cannot quench love, neither can the floods drown it.','Song of Solomon 8:7'],
+['Love','I am my beloved\'s, and my beloved is mine.','Song of Solomon 6:3'],
+['Marriage','Therefore shall a man leave his father and his mother, and shall cleave unto his wife: and they shall be one flesh.','Genesis 2:24'],
+['Marriage','What therefore God hath joined together, let not man put asunder.','Mark 10:9'],
+['Marriage','Two are better than one; because they have a good reward for their labour.','Ecclesiastes 4:9'],
+['Marriage','A threefold cord is not quickly broken.','Ecclesiastes 4:12'],
+['Marriage','Whither thou goest, I will go; and where thou lodgest, I will lodge: thy people shall be my people, and thy God my God.','Ruth 1:16'],
+['Marriage','Whoso findeth a wife findeth a good thing, and obtaineth favour of the LORD.','Proverbs 18:22'],
+['Trust','Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.','Proverbs 3:5–6'],
+['Trust','Commit thy works unto the LORD, and thy thoughts shall be established.','Proverbs 16:3'],
+['Trust','A man\'s heart deviseth his way: but the LORD directeth his steps.','Proverbs 16:9'],
+['Trust','For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.','Jeremiah 29:11'],
+['Trust','Delight thyself also in the LORD; and he shall give thee the desires of thine heart.','Psalm 37:4'],
+['Joy','This is the day which the LORD hath made; we will rejoice and be glad in it.','Psalm 118:24'],
+['Joy','It is of the LORD\'s mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.','Lamentations 3:22–23'],
+['Joy','The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing.','Zephaniah 3:17'],
+['Joy','Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost.','Romans 15:13'],
+['Peace','Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.','Philippians 4:6–7'],
+['Peace','Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.','Isaiah 41:10'],
+['Peace','Come unto me, all ye that labour and are heavy laden, and I will give you rest.','Matthew 11:28'],
+['Peace','Casting all your care upon him; for he careth for you.','1 Peter 5:7'],
+['Peace','Be still, and know that I am God.','Psalm 46:10'],
+['Peace','Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.','John 14:27'],
+['Peace','What time I am afraid, I will trust in thee.','Psalm 56:3'],
+['Peace','In the multitude of my thoughts within me thy comforts delight my soul.','Psalm 94:19'],
+['Peace','Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee.','Isaiah 26:3'],
+['Peace','Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.','Joshua 1:9'],
+['Peace','I sought the LORD, and he heard me, and delivered me from all my fears.','Psalm 34:4'],
+['Peace','There is no fear in love; but perfect love casteth out fear.','1 John 4:18'],
+['Peace','The LORD is my shepherd; I shall not want. He maketh me to lie down in green pastures: he leadeth me beside the still waters.','Psalm 23:1–2'],
+['Peace','Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself.','Matthew 6:34']];
+const doy=()=>{const t=today();return Math.floor((t-new Date(t.getFullYear(),0,0))/864e5)};
+let vOff=0,calmI=0;const CALM=VERSES.filter(v=>v[0]==='Peace');
+function verseCard(){const v=VERSES[(doy()+vOff)%VERSES.length];return `<figure class="verse"><span class="note">Verse for today</span><blockquote>${esc(v[1])}</blockquote><figcaption>${esc(v[2])} <span class="note">KJV</span></figcaption><p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0"><button class="ghost" id="nextV">Another verse</button><a class="chip" href="#peace" style="text-decoration:none;display:inline-flex;align-items:center">Feeling nervous? Be still</a></p></figure>`}
+let breathT=null,breathEnd=0,breathMin=3,lastCue='',lastSc=.62;
+function stopBreath(msg){clearTimeout(breathT);breathT=null;const c=$('#circle'),q=$('#cue');if(c){c.style.transition='transform 1.5s ease';c.style.transform='scale(.62)'}if(q)q.textContent=msg||'Tap Begin when you\'re ready';const b=$('#breathBtn');if(b)b.textContent='Begin'}
+function breathe(){breathEnd=Date.now()+breathMin*6e4;const P=[['Breathe in…',4000,1],['Be still…',4000,1],['Breathe out slowly…',6000,.62]];let i=0;
+const step=()=>{if(Date.now()>=breathEnd){stopBreath('Well done. Go gently: He is with you.');return}const [t,ms,sc]=P[i%3],c=$('#circle'),q=$('#cue'),r=$('#left');lastCue=t;lastSc=sc;if(q)q.textContent=t;if(c){c.style.transition=`transform ${ms}ms ease-in-out`;c.style.transform=`scale(${sc})`}if(r)r.textContent=Math.ceil((breathEnd-Date.now())/6e4)+' min left';i++;breathT=setTimeout(step,ms)};
+const b=$('#breathBtn');if(b)b.textContent='Stop';step()}
+function peace(){const v=CALM[calmI%CALM.length];S.journal=S.journal||[];
+return `<h2>Be still</h2><p class="lead">A quiet corner for when the planning feels like a lot. Put the phone on silent, sit comfortably, and breathe with the circle.</p>
+<div class="breath"><div class="ring" id="circle" style="transform:scale(${breathT?lastSc:.62})"></div><div class="cue"><b id="cue">${breathT?esc(lastCue):'Tap Begin when you\'re ready'}</b><span class="note" id="left">${breathT?Math.ceil((breathEnd-Date.now())/6e4)+' min left':''}</span></div></div>
+<p class="verse-sm">"Be still, and know that I am God." <span class="note">Psalm 46:10</span></p>
+<p style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button id="breathBtn">${breathT?'Stop':'Begin'}</button>${[1,3,5].map(m=>`<button class="chip ${breathMin===m?'on':''}" data-bm="${m}">${m} min</button>`).join('')}</p>
+<h3>When you're anxious</h3><figure class="verse"><blockquote>${esc(v[1])}</blockquote><figcaption>${esc(v[2])} <span class="note">KJV</span></figcaption><p style="margin:10px 0 0"><button class="ghost" id="nextCalm">Another verse</button></p></figure>
+<h3>A prayer for today</h3><div class="verse"><p style="margin:0;white-space:pre-line">Lord, thank you for the love you have given us.
+When I feel overwhelmed, remind me that this day is about a marriage, not a perfect party.
+Quiet my worries, guide our decisions, and help us to be patient and kind with each other and with everyone helping us.
+Let our marriage point back to you. Amen.</p></div>
+<h3>Prayer & gratitude journal</h3><p class="lead">Write down what you're praying for and what you're thankful for. It's lovely to read back later.</p>
+<form class="form" id="addJ"><textarea name="t" placeholder="Today I'm thankful for… / Lord, please help with…" required></textarea><button>Save entry</button></form>
+${S.journal.length?S.journal.map(j=>`<div class="pin" style="padding:14px"><div style="display:flex;gap:8px;align-items:baseline"><span class="note">${new Date(j.at).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span><button class="x" style="margin-left:auto" data-del="journal:${j.id}" aria-label="Delete entry">×</button></div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(j.t)}</p></div>`).join(''):'<div class="empty">Your entries will appear here, newest first.</div>'}`}
 const OPEN=new Set();let more=false;
 const F=(l,h)=>`<label class="f"><span>${l}</span>${h}</label>`;
 const IN=(path,v,x='')=>`<input data-e="${path}" value="${esc(v)}" ${x}>`;
@@ -192,13 +263,14 @@ function dl(name,text,type){const a=document.createElement('a');a.href=URL.creat
 function rings(a,b){const r=48,C=2*Math.PI*r,arc=(cx,p,col)=>`<circle cx="${cx}" cy="64" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle class="arc" cx="${cx}" cy="64" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*Math.min(p,1)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${cx} 64)"/>`;
 return `<svg viewBox="0 0 220 128" role="img" aria-label="Progress rings">${arc(78,a,'var(--gold)')}${arc(142,b,b>1?'var(--warn)':'var(--acc)')}<path d="M110 14 l5 7 -5 6 -5 -6z" fill="var(--gold)"/></svg>`}
 function cards(){const td=S.tasks.filter(t=>t.done).length,late=S.tasks.filter(t=>!t.done&&dueOf(t.m)<today()).length,heads=S.guests.reduce((s,g)=>s+1+(g.plus?1:0),0),yes=S.guests.filter(g=>g.rsvp==='Yes').reduce((s,g)=>s+1+(g.plus?1:0),0),up=S.exp.filter(e=>e.st==='Due').sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'))[0],upLate=up&&up.due&&pd(up.due)<today(),lp=postsList()[0];
-const C=[['checklist','Checklist',`${td} of ${S.tasks.length} done`,late?late+' overdue':''],['budget','Budget & expenses',`${money(S.budget-committed())} left`,up?`next: ${money(up.amt)}${up.due?' '+(upLate?'overdue':'due '+fmtD(pd(up.due))):''}`:''],['guests','Guests',`${yes} of ${heads} confirmed`,''],['vendors','Vendors',`${S.vendors.filter(v=>v.st==='Booked').length} booked of ${S.vendors.length}`,''],['inspo','Inspiration',`${S.pins.length} ideas saved`,''],['lists','Lists',`${S.lists.length} lists`,''],['notes','Notes',`${S.notes.filter(n=>n.body).length} of ${S.notes.length} filled in`,''],['party','Wedding party',`${S.party.length} people`+(lp?` · ${esc(lp.who)} posted ${ago(lp.at)}`:''),''],['day','Day-of schedule',`${S.day.length} moments planned`,'']];
+const C=[['checklist','Checklist',`${td} of ${S.tasks.length} done`,late?late+' overdue':''],['budget','Budget & expenses',`${money(S.budget-committed())} left`,up?`next: ${money(up.amt)}${up.due?' '+(upLate?'overdue':'due '+fmtD(pd(up.due))):''}`:''],['guests','Guests',`${yes} of ${heads} confirmed`,''],['vendors','Vendors',`${S.vendors.filter(v=>v.st==='Booked').length} booked of ${S.vendors.length}`,''],['inspo','Inspiration',`${S.pins.length} ideas saved`,''],['lists','Lists',`${S.lists.length} lists`,''],['notes','Notes',`${S.notes.filter(n=>n.body).length} of ${S.notes.length} filled in`,''],['party','Wedding party',`${S.party.length} people`+(lp?` · ${esc(lp.who)} posted ${ago(lp.at)}`:''),''],['day','Day-of schedule',`${S.day.length} moments planned`,''],['peace','Be still','Breathe, pray, journal','']];
 return C.map(([k,t,a,b])=>`<a href="#${k}"><b>${t}</b><span>${a}</span>${b?`<span class="${/overdue/.test(b)?'late':''}" style="display:block">${b}</span>`:''}</a>`).join('')}
 function home(){const td=S.tasks.filter(t=>t.done).length,tp=td/(S.tasks.length||1),spent=committed(),bp=spent/(S.budget||1);
 const next=S.tasks.filter(t=>!t.done).sort((a,b)=>b.m-a.m).slice(0,4);const heads=S.guests.reduce((s,g)=>s+1+(g.plus?1:0),0),yes=S.guests.filter(g=>g.rsvp==='Yes').reduce((s,g)=>s+1+(g.plus?1:0),0);
 const up=S.exp.filter(e=>e.st==='Due').sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'))[0];
 return `<input type="search" id="q" placeholder="Search everything: guests, vendors, expenses, notes, lists…" value="${esc(q)}" style="margin-bottom:8px">${q?searchRes():''}
-<div class="cards" style="margin-top:12px">${cards()}</div>
+<div style="margin-top:14px">${verseCard()}</div>
+<div class="cards">${cards()}</div>
 <h2 style="margin-top:20px">Save an idea</h2><p class="lead">Paste a TikTok, Instagram or website link. Add a screenshot (or paste one) so it shows as a picture.</p>
 <form class="form quick" id="addQ"><input name="u" type="url" placeholder="Paste a link"><input name="note" placeholder="Note, e.g. love this bouquet (sorts it for you)">${imgField()}<button>Save idea</button></form>
 <h2>Next up</h2><p class="lead">The oldest unfinished steps first. Tick them off here or in the Checklist.</p>
@@ -277,6 +349,7 @@ S.lists.forEach(l=>l.items.forEach(i=>{if(hit(i.t)||hit(l.name))R.push(['List',l
 S.tasks.forEach(k=>{if(hit(k.t))R.push(['Checklist',k.t+(k.done?' ✓':''),'checklist'])});
 S.party.forEach(p=>{if(hit(p.n)||hit(p.jobs))R.push(['Wedding party',p.n+' · '+p.role,'party'])});
 S.pins.forEach(p=>{if(hit(p.note)||hit(p.cat))R.push(['Idea',p.cat+': '+p.note,'inspo'])});
+(S.journal||[]).forEach(j=>{if(hit(j.t))R.push(['Journal',j.t.slice(0,90),'peace'])});
 return R.length?`<div style="margin-bottom:8px">${R.slice(0,30).map(([k,txt,tb])=>`<a href="#${tb}" class="task" style="text-decoration:none;color:inherit"><span class="tag">${k}</span><span style="flex:1">${esc(txt)}</span></a>`).join('')}${R.length>30?`<p class="note">${R.length-30} more. Type more letters to narrow it down.</p>`:''}</div>`:`<p class="note">Nothing matches "${esc(q)}".</p>`}
 function catEditor(){const tot=S.cats.reduce((s,c)=>s+(+c.est||0),0),diff=S.budget-tot;
 return `<p class="note" style="margin:0 0 6px">Planned total ${money(tot)} of ${money(S.budget)} · <b style="color:${diff<0?'var(--warn)':'inherit'}">${diff<0?money(-diff)+' over':money(diff)+' not yet allocated'}</b></p>
@@ -298,7 +371,7 @@ return `<header class="mini"><b>Wedding 101</b><span>Setup · step ${sstep} of 3
 <h2>${t}</h2><p class="lead">${l}</p>${body}
 <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:24px">${sstep>1?'<button class="ghost" id="sBack">Back</button>':''}<button id="sNext">${sstep<3?'Next':'Start planning'}</button></p>
 <p><button class="x" id="sSkip" style="padding-inline:0">Skip setup for now</button></p></main><div class="status" id="st"></div>`}
-const V={home,checklist,budget,guests,vendors,inspo,lists,notes,party,day,settings};
+const V={home,checklist,budget,guests,vendors,inspo,lists,notes,party,peace,day,settings};
 function render(){const f=document.activeElement&&document.activeElement.id;
 if(!ready){$('#app').innerHTML='<p style="padding:40px;text-align:center">Loading your wedding planner…</p>';return}
 if(role==='none'){$('#app').innerHTML=`<header class="hero"><div class="inv"><h1 class="names">Join the wedding party</h1><div class="date">Signed in as ${esc(me)}</div></div></header><main style="margin-top:40px"><p class="lead">Tell the couple who you are. They'll approve you and you'll see the wedding party page.</p><form class="form" id="join"><label>Your name<input name="nm" required autocomplete="name"></label><label>Phone<input name="ph" type="tel" autocomplete="tel"></label><label>Outfit size (optional)<input name="sz"></label><label>Invite code<input name="code" value="${esc(joinCode)}" required></label><button>Ask to join</button></form><button class="ghost" id="signOut">Sign out</button></main><div class="status" id="st"></div>`;if(msg)status(msg,true);return}
@@ -307,18 +380,18 @@ if(role==='party'){$('#app').innerHTML=partyOnly();if(msg)status(msg,true);if(f&
 if(!S.setupDone){$('#app').innerHTML=setup();if(msg)status(msg,true);if(f&&document.getElementById(f))document.getElementById(f).focus();return}
 const td=S.tasks.filter(t=>t.done).length,spent=committed(),dl=daysLeft();
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',checklist:'<path d="M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>',budget:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/>',guests:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'};
-const MAIN=['home','checklist','budget','guests'],MORE=[['vendors','Vendors','Quotes, contacts, bookings'],['inspo','Inspiration','Saved reels, pins & sites'],['lists','Lists','Songs, shot list, packing'],['notes','Notes','Licence, honeymoon, contacts'],['party','Wedding party','Invites, announcements'],['day','Day-of','The schedule on the day'],['settings','Settings','Names, date, budget, backup']];
+const MAIN=['home','checklist','budget','guests'],MORE=[['vendors','Vendors','Quotes, contacts, bookings'],['inspo','Inspiration','Saved reels, pins & sites'],['lists','Lists','Songs, shot list, packing'],['notes','Notes','Licence, honeymoon, contacts'],['party','Wedding party','Invites, announcements'],['peace','Be still','Breathe, pray, journal'],['day','Day-of','The schedule on the day'],['settings','Settings','Names, date, budget, backup']];
 const label={home:'Home',checklist:'Checklist',budget:'Budget',guests:'Guests'};
 const head=tab==='home'?`<header class="hero"><a href="#settings" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><div class="inv">${rings(td/(S.tasks.length||1),spent/(S.budget||1))}<h1 class="names">${esc(S.names)}</h1><div class="date">${wd().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
 <div class="big" style="margin-top:12px">${dl>0?dl:dl===0?'Today':'Married'}</div><div class="note">${dl>0?'days to go':dl===0?'is the day!':'congratulations'}</div>
-<div class="legend"><span><b>${Math.round(td/(S.tasks.length||1)*100)}%</b> checklist (gold ring)</span><span><b>${Math.round(spent/(S.budget||1)*100)}%</b> budget paid or owed (rust ring)</span></div></div></header>`:`<header class="mini"><b>${esc(S.names)}</b><span>${dl>0?dl+' days to go':dl===0?'Today!':'Married'}</span><a href="#settings" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></header>`;
+<div class="legend"><span><b>${Math.round(td/(S.tasks.length||1)*100)}%</b> checklist (left ring)</span><span><b>${Math.round(spent/(S.budget||1)*100)}%</b> budget used (right ring)</span></div></div></header>`:`<header class="mini"><b>${esc(S.names)}</b><span>${dl>0?dl+' days to go':dl===0?'Today!':'Married'}</span><a href="#settings" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></header>`;
 const isMore=!MAIN.includes(tab);
 $('#app').innerHTML=head+`<nav class="top">${tabs.map(([k,n])=>`<a href="#${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav><main>${V[tab]()}</main>
 <nav class="bnav" aria-label="Sections">${MAIN.map(k=>`<a href="#${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24">${IC[k]}</svg>${label[k]}</a>`).join('')}<button id="moreBtn" class="${isMore?'on':''}" aria-expanded="${more}"><svg viewBox="0 0 24 24">${IC.more}</svg>${isMore?esc((MORE.find(m=>m[0]===tab)||['','More'])[1]):'More'}</button></nav>
 ${more?`<div class="sheet" id="sheet"><div role="menu">${MORE.map(([k,n,d])=>`<a href="#${k}" class="${tab===k?'on':''}" role="menuitem"><b>${n}</b><small>${d}</small></a>`).join('')}</div></div>`:''}
 <div class="status" id="st"></div>`;
 if(msg)status(msg,true);if(f&&document.getElementById(f))document.getElementById(f).focus()}
-function route(){const h=location.hash.slice(1);tab=V[h]?h:'home';more=false;render();if(tab==='party')loadMembers()}
+function route(){const h=location.hash.slice(1);if(breathT&&h!=='peace')stopBreath();tab=V[h]?h:'home';more=false;render();if(tab==='party')loadMembers()}
 const find=(l,id)=>S[l].find(x=>x.id===id);
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.sh){const k=t.dataset.sh;change(()=>{S.share[k]=t.checked})}
@@ -339,6 +412,10 @@ if(b.id==='sNext'){if(sstep<3){if(sstep===2&&!S.exp.length)change(()=>S.cats.for
 if(b.id==='sBack'){sstep--;render();return}
 if(b.id==='sSkip'){change(()=>{S.setupDone=true});return}
 if(b.id==='rerun'){sstep=1;change(()=>{S.setupDone=false});window.scrollTo(0,0);return}
+if(b.id==='nextV'){vOff++;render();return}
+if(b.id==='nextCalm'){calmI++;render();return}
+if(b.id==='breathBtn'){breathT?stopBreath():breathe();return}
+if(b.dataset.bm){breathMin=+b.dataset.bm;if(breathT)breathEnd=Date.now()+breathMin*6e4;document.querySelectorAll('[data-bm]').forEach(x=>x.classList.toggle('on',x===b));return}
 if(b.id==='moreBtn'){more=!more;render();return}
 if(b.id==='recheck'){location.reload();return}
 if(b.id==='copyInv'){navigator.clipboard.writeText($('#invLink').value).then(()=>status('Invite link copied. Paste it in your group chat',false),()=>{$('#invLink').select();status('Copy blocked. The link is selected: copy it yourself',false)});return}
@@ -371,6 +448,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 if(f.id==='addPost'){who=d.who.trim();try{localStorage.setItem('w101who',who)}catch(e){}if(sb){const {error}=await sb.from('posts').insert({who,body:d.text.trim()});if(error){status('Could not post: '+error.message,false);return}f.reset();loadPosts();status('Posted',false)}else change(()=>S.posts.unshift({id:uid(),who,text:d.text.trim(),at:Date.now()}))}
 if(f.id==='addPP')change(()=>S.party.push({id:uid(),n:d.n.trim(),role:d.role,phone:d.phone||'',email:d.email||'',size:'',jobs:'',paid:false}));
 if(f.id==='join'){const {data,error}=await client.rpc('join_wedding',{code:d.code.trim(),nm:d.nm.trim(),ph:(d.ph||'').trim(),sz:(d.sz||'').trim()});if(error){status(/code/i.test(error.message)?'That invite code is not right. Ask the bride for the link again':'Could not send: '+error.message,true);return}try{localStorage.removeItem('w101join')}catch(x){}location.reload();return}
+if(f.id==='addJ'){const t=d.t.trim();change(()=>{S.journal=S.journal||[];S.journal.unshift({id:uid(),t,at:Date.now()})});status('Entry saved',false);return}
 if(f.id==='addX'){const x={id:uid(),date:d.st==='Paid'?d.date:'',item:d.item.trim(),cat:d.cat,ven:(d.ven||'').trim(),amt:+d.amt||0,st:d.st,due:d.st==='Due'?d.date:'',who:(d.who||'').trim()};change(()=>S.exp.push(x));status(d.st==='Paid'?'Expense added':'Payment added to upcoming',true)}
 if(f.id==='addLI'){const L=S.lists.find(l=>l.id===listF)||S.lists[0];if(L)change(()=>L.items.push({id:uid(),t:d.t.trim(),done:false}))}
 if(f.id==='addTask')change(()=>S.tasks.push({id:uid(),t:d.t.trim(),m:+d.m,done:false}));
