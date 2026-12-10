@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Wedding 101</title><meta name="claude:search" content="A wedding planning app: countdown to the big day, a month-by-month checklist, budget and expense tracker with payment due dates, guest list with RSVPs, seating, gifts and thank-yous, lists, notes, search, backup, vendor list, wedding party contacts and announcements, day-of schedule and an inspiration board for saved Instagram, TikTok and website links sorted by category. Styled like an elegant cream-and-cinnamon autumn wedding invitation with two interlocking rings showing progress. Also known as a wedding planner, organiser or bridal checklist."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#8a4a24"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet"><style id="css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Wedding 101</title><meta name="claude:search" content="A wedding planning app: countdown to the big day, a month-by-month checklist, budget and expense tracker with payment due dates, guest list with RSVPs, seating, gifts and thank-yous, lists, notes, search, backup, vendor list, wedding party contacts and announcements, day-of schedule and an inspiration board for saved Instagram, TikTok and website links sorted by category. Styled like an elegant cream-and-cinnamon autumn wedding invitation with two interlocking rings showing progress. Also known as a wedding planner, organiser or bridal checklist."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f3e7d4"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet"><style id="css">
 /* VOICE tender, calm, organised: a friend who has done this before
    IDEA the invitation suite: a card on a wine band, then neat tabbed inserts
    PICTURE two interlocking gold rings that fill as checklist and budget progress
-   COLOUR wine #8a4a24 dominant, blush support, gold accent; deep plum at night
+   COLOUR light autumn creams: sand band, ivory ground, caramel #a0612e buttons, honey accent; espresso at night
    TYPE Cormorant Garamond titles + Jost body; LAYOUT centred card, tabs, single calm column */
-:root{color-scheme:light dark;--bg:light-dark(#fbf6ee,#1b140f);--ink:light-dark(#3b2a1e,#f4e9da);--mute:light-dark(#86705c,#bba48c);--wine:light-dark(#8a4a24,#4a2a16);--blush:light-dark(#f2e4cf,#2c2018);--card:light-dark(#fffaf2,#241a13);--gold:light-dark(#c08a2e,#dcae5a);--line:light-dark(#e6d4bb,#45352a);--acc:light-dark(#9c4a1f,#e8a66c);--warn:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#fefcf8,#1b140f);--ink:light-dark(#4a3626,#f4e9da);--mute:light-dark(#8f7a66,#bba48c);--wine:light-dark(#a0612e,#7a4a26);--band:light-dark(#f3e7d4,#2e2219);--blush:light-dark(#f8f0e3,#2c2018);--card:light-dark(#fffefb,#241a13);--gold:light-dark(#d1a24c,#dcae5a);--line:light-dark(#efe3d1,#45352a);--acc:light-dark(#a0612e,#e8a66c);--warn:light-dark(#b3261e,#ff8a80)}
 :root{--bn:0px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
 h2{font-size:clamp(30px,4vw,40px);margin-bottom:6px}h3{font-size:24px;margin:28px 0 8px}
-.hero{background:var(--wine);padding:clamp(24px,4vw,48px) max(5vw,16px) 0;color:#fbf3e6}
-.inv{max-width:620px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--gold);outline:6px solid var(--card);outline-offset:-12px;padding:28px 24px 22px;text-align:center;border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.25);transform:translateY(24px)}
+.hero{background:var(--band);padding:clamp(24px,4vw,48px) max(5vw,16px) 0;color:var(--ink)}
+.inv{max-width:620px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--gold);outline:6px solid var(--card);outline-offset:-12px;padding:28px 24px 22px;text-align:center;border-radius:4px;box-shadow:0 14px 34px rgba(120,80,40,.12);transform:translateY(24px)}
 .inv svg{width:min(240px,70%);height:auto;display:block;margin:0 auto}
 .names{font-size:clamp(34px,6vw,52px);margin:6px 0 4px}
 .date{color:var(--mute);letter-spacing:.02em}
@@ -65,7 +65,7 @@ button.x{background:transparent;color:var(--mute);padding:8px 10px;min-width:44p
 .prev{max-width:160px;max-height:160px;border-radius:8px;display:block}.prev[hidden]{display:none}
 .quick{border:1px solid var(--gold)}
 /* navigation */
-.mini{background:var(--wine);color:#fbf3e6;padding:calc(12px + env(safe-area-inset-top)) max(5vw,16px) 12px;display:flex;align-items:baseline;gap:12px;position:sticky;top:0;z-index:7}
+.mini{background:var(--band);color:var(--ink);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) max(5vw,16px) 12px;display:flex;align-items:baseline;gap:12px;position:sticky;top:0;z-index:7}
 .mini b{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini span{font-size:14px;white-space:nowrap;opacity:.9}
 .hero{padding-top:calc(clamp(24px,4vw,48px) + env(safe-area-inset-top))}
@@ -99,7 +99,7 @@ details.add>summary::-webkit-details-marker{display:none}details.add[open]>summa
 @media(prefers-reduced-motion:no-preference){.arc{transition:stroke-dasharray .8s ease}}
 @media(max-width:600px){.sched{grid-template-columns:86px minmax(0,1fr) auto}.inv{padding:22px 14px}}
 </style></head><body><div id="app"><p style="padding:40px;text-align:center">Loading your wedding planner…</p></div>
-<div id="login" hidden style="position:fixed;inset:0;background:var(--wine);display:grid;place-items:center;padding:16px;z-index:20"><form id="loginForm" class="inv" style="transform:none;display:grid;gap:12px;text-align:start;max-width:380px;width:100%"><h1 class="names" style="text-align:center">Wedding 101</h1><p id="lInv" class="note" style="text-align:center;margin:0" hidden>You've been invited to the wedding party. Create an account to join.</p><label>Email<input id="lEmail" type="email" autocomplete="username" required></label><label>Password<input id="lPass" type="password" autocomplete="current-password" required></label><button id="lBtn">Sign in</button><button type="button" class="ghost" id="lMode">New here? Create an account</button><p id="lMsg" class="note" style="margin:0"></p></form></div>
+<div id="login" hidden style="position:fixed;inset:0;background:var(--band);display:grid;place-items:center;padding:16px;z-index:20"><form id="loginForm" class="inv" style="transform:none;display:grid;gap:12px;text-align:start;max-width:380px;width:100%"><h1 class="names" style="text-align:center">Wedding 101</h1><p id="lInv" class="note" style="text-align:center;margin:0" hidden>You've been invited to the wedding party. Create an account to join.</p><label>Email<input id="lEmail" type="email" autocomplete="username" required></label><label>Password<input id="lPass" type="password" autocomplete="current-password" required></label><button id="lBtn">Sign in</button><button type="button" class="ghost" id="lMode">New here? Create an account</button><p id="lMsg" class="note" style="margin:0"></p></form></div>
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script id="code">{
 const $=s=>document.querySelector(s);
