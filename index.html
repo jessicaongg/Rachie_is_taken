@@ -89,7 +89,8 @@ guests:[],vendors:[],pins:[],
 day:[['09:00','Hair & makeup begins'],['13:00','Photographer arrives, getting-ready photos'],['15:00','Ceremony'],['15:45','Cocktail hour & family photos'],['17:00','Reception doors open'],['17:30','Entrance & first dance'],['18:00','Dinner & speeches'],['20:00','Cake cutting, dancing'],['23:00','Send-off']].map(([time,w])=>({id:uid(),time,w}))}}
 let S=null;
 try{const L=JSON.parse(localStorage.getItem('w101')||'null');if(L&&(!S||L.saved>S.saved))S=L}catch(e){}
-if(!S)S=seed();S.party=S.party||[];S.posts=S.posts||[];
+if(!S)S=seed();S.party=S.party||[];S.posts=S.posts||[];S.share=S.share||{date:true,day:true,people:true,contact:true,size:true,jobs:true,paid:false};
+const CLOUD=!!(window.WEDDING_CONFIG&&window.WEDDING_CONFIG.supabaseUrl);let ready=!CLOUD,role='owner',me='',SV=null,RP=[],client=null;
 const hist=[];let sb=null,base=null,timer=null,msg='';
 const wd=()=>{const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d)};
 const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
@@ -105,15 +106,31 @@ function platform(u){u=u.toLowerCase();return u.includes('instagram')?'Instagram
 function change(fn){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();fn();S.saved=Date.now();try{localStorage.setItem('w101',JSON.stringify(S))}catch(e){}render();queue()}
 function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());S.saved=Date.now();try{localStorage.setItem('w101',JSON.stringify(S))}catch(e){}render();queue()}
 function queue(){clearTimeout(timer);status(sb?'Saving…':'Saved on this phone',!!sb);timer=setTimeout(pub,1500)}
-async function pub(){timer=null;if(!sb){status('Saved on this phone',false);return}
+function shareView(){const h=S.share,pick=p=>{const o={n:p.n,role:p.role};if(h.contact){o.phone=p.phone;o.email=p.email}if(h.size)o.size=p.size;if(h.jobs)o.jobs=p.jobs;if(h.paid)o.paid=p.paid;return o};
+return{names:S.names,date:h.date?S.date:null,day:h.day?S.day:[],people:h.people?S.party.map(pick):[]}}
+async function pub(){timer=null;if(!sb){status('Saved on this phone',false);return}if(role!=='owner')return;
 const now=new Date().toISOString();const {data,error}=await sb.from('plan').update({data:S,updated_at:now}).eq('id','main').eq('updated_at',base).select('updated_at');
 if(error){status('Could not save online. Kept on this phone, will retry',true);timer=setTimeout(pub,15000);return}
 if(!data.length){await pull();status('Someone else saved first. Showing the latest version',false);return}
-base=data[0].updated_at;status('Saved',false)}
-async function pull(){if(!sb||timer)return;const {data,error}=await sb.from('plan').select('data,updated_at').eq('id','main').maybeSingle();
+base=data[0].updated_at;const r=await sb.from('shared').upsert({id:'main',data:shareView(),updated_at:now});status(r.error?'Saved, but the wedding party page did not update':'Saved',!!r.error)}
+async function loadPosts(){if(!sb)return;const {data,error}=await sb.from('posts').select('id,who,body,author,created_at').order('created_at',{ascending:false}).limit(100);if(!error){RP=data.map(m=>({id:m.id,who:m.who,text:m.body,author:m.author,at:Date.parse(m.created_at)}));render()}}
+async function pull(){if(!sb||timer)return;
+if(role==='party'){const {data}=await sb.from('shared').select('data').eq('id','main').maybeSingle();SV=(data&&data.data)||{names:'Wedding party',date:null,day:[],people:[]};render();loadPosts();return}
+const {data,error}=await sb.from('plan').select('data,updated_at').eq('id','main').maybeSingle();
 if(error){status('Could not load online data',true);return}
-if(!data){const r=await sb.from('plan').insert({id:'main',data:S}).select('updated_at').single();if(r.error){sb=null;status('This login is not on the members list in Supabase',true)}else base=r.data.updated_at;return}
-if(data.updated_at!==base){S=data.data;base=data.updated_at;try{localStorage.setItem('w101',JSON.stringify(S))}catch(e){}render()}}
+if(!data){const r=await sb.from('plan').insert({id:'main',data:S}).select('updated_at').single();if(r.error){status('Could not create the plan online: '+r.error.message,true)}else{base=r.data.updated_at;await sb.from('shared').upsert({id:'main',data:shareView(),updated_at:base})}loadPosts();return}
+if(data.updated_at!==base){S=data.data;S.share=S.share||{date:true,day:true,people:true,contact:true,size:true,jobs:true,paid:false};S.party=S.party||[];base=data.updated_at;try{localStorage.setItem('w101',JSON.stringify(S))}catch(e){}render()}loadPosts()}
+const postsList=()=>sb?RP:S.posts;
+function postBlock(){const L=postsList();return `<h3>Announcements</h3><form class="form" id="addPost"><div class="two"><input name="who" placeholder="Your name" value="${esc(who)}" required><span></span></div><textarea name="text" placeholder="e.g. Dress fitting moved to Sat 3pm at the boutique. Bring your shoes!" required></textarea><button>Post</button></form>
+${L.length?L.map(m=>`<div class="pin" style="padding:14px"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b>${esc(m.who)}</b><span class="note">${ago(m.at)}</span>${role==='owner'||m.author===me?`<button class="x" style="margin-left:auto" data-dpost="${esc(m.id)}" aria-label="Delete">×</button>`:''}</div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(m.text)}</p></div>`).join(''):'<div class="empty">No announcements yet. Post the first update: dates, dress codes, who brings what.</div>'}`}
+const SHL=[['date','Wedding date & countdown'],['day','Day-of schedule'],['people','Wedding party list (names & roles)'],['contact','Phone numbers & emails'],['size','Outfit sizes'],['jobs','Jobs'],['paid','Who has paid for outfits']];
+function partyOnly(){const v=SV||{names:'',people:[],day:[]},dl=v.date?Math.round((new Date(...v.date.split('-').map((x,i)=>i===1?x-1:+x))-today())/864e5):null;
+const P=v.people||[],D=[...(v.day||[])].sort((a,b)=>a.time.localeCompare(b.time));
+return `<header class="hero"><div class="inv"><h1 class="names">${esc(v.names)}</h1>${v.date?`<div class="date">${new Date(...v.date.split('-').map((x,i)=>i===1?x-1:+x)).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><div class="big" style="margin-top:12px">${dl>0?dl:dl===0?'Today':'Married'}</div><div class="note">${dl>0?'days to go':''}</div>`:'<div class="date">Wedding party</div>'}</div></header>
+<main style="margin-top:40px"><h2>Wedding party</h2><p class="lead">Updates and details from the couple. Post here to reach everyone.</p>${postBlock()}
+${P.length?`<h3>The party</h3>`+P.map(p=>`<div class="pin" style="padding:14px"><b>${esc(p.n)}</b> <span class="tag">${esc(p.role)}</span>${p.phone?`<div><a href="tel:${esc(String(p.phone).replace(/[^\d+]/g,''))}" style="color:var(--acc)">${esc(p.phone)}</a></div>`:''}${p.email?`<div class="note">${esc(p.email)}</div>`:''}${p.size?`<div class="note">Outfit size: ${esc(p.size)}</div>`:''}${p.jobs?`<div>Jobs: ${esc(p.jobs)}</div>`:''}${'paid' in p?`<div class="note">${p.paid?'Outfit paid':'Outfit not paid yet'}</div>`:''}</div>`).join(''):''}
+${D.length?`<h3>On the day</h3><div class="sched">${D.map(x=>`<div class="t" style="font-family:'Cormorant Garamond',serif;font-size:22px">${esc(x.time)}</div><div>${esc(x.w)}</div><span></span>`).join('')}</div>`:''}
+<p style="margin-top:32px"><button class="ghost" id="signOut">Sign out</button></p></main><div class="status" id="st"></div>`}
 function status(t,u){msg=t;const el=$('#st');if(el)el.innerHTML=t?esc(t)+(u&&hist.length?' <button id="undo">Undo</button>':(hist.length?' <button id="undo">Undo</button>':'')):'';clearTimeout(status.h);if(!u)status.h=setTimeout(()=>{msg='';if($('#st'))$('#st').innerHTML=''},3000)}
 const tabs=[['home','Overview'],['checklist','Checklist'],['budget','Budget'],['guests','Guests'],['vendors','Vendors'],['inspo','Inspiration'],['party','Wedding party'],['day','Day-of']];
 let tab='home',pinF='All',gq='';
@@ -129,12 +146,12 @@ ${next.length?next.map(taskRow).join(''):'<div class="empty">Everything is done.
 <div class="tile"><div class="n">${td}/${S.tasks.length}</div><div class="l">checklist steps done</div></div>
 <div class="tile"><div class="n">${money(S.budget-spent)}</div><div class="l">left of ${money(S.budget)} budget</div></div>
 <div class="tile"><div class="n">${yes}/${heads}</div><div class="l">guests confirmed (incl. plus-ones)</div></div>
-${S.posts[0]?`<div class="tile"><div class="n" style="font-size:22px">${esc(S.posts[0].who)}</div><div class="l">latest announcement · ${ago(S.posts[0].at)}</div></div>`:''}<div class="tile"><div class="n">${S.vendors.filter(v=>v.st==='Booked').length}</div><div class="l">vendors booked · ${S.pins.length} ideas saved</div></div></div>
+${postsList()[0]?`<div class="tile"><div class="n" style="font-size:22px">${esc(postsList()[0].who)}</div><div class="l">latest announcement · ${ago(postsList()[0].at)}</div></div>`:''}<div class="tile"><div class="n">${S.vendors.filter(v=>v.st==='Booked').length}</div><div class="l">vendors booked · ${S.pins.length} ideas saved</div></div></div>
 <h3>Wedding details</h3><div class="form"><div class="two">
 <label>Your names<input data-s="names" value="${esc(S.names)}"></label>
 <label>Wedding date<input type="date" data-s="date" value="${esc(S.date)}"></label>
 <label>Total budget<input type="number" inputmode="decimal" data-s="budget" value="${esc(S.budget)}"></label>
-<label>Currency symbol<input data-s="cur" value="${esc(S.cur)}" maxlength="3"></label></div></div>`}
+<label>Currency symbol<input data-s="cur" value="${esc(S.cur)}" maxlength="3"></label></div></div>${sb?`<p class="note">Signed in as ${esc(me)} · <button class="ghost" id="signOut">Sign out</button></p>`:''}`}
 function taskRow(t){const d=dueOf(t.m),late=!t.done&&d<today();return `<div class="task ${t.done?'done':''}"><input type="checkbox" id="t${t.id}" data-tick="${t.id}" ${t.done?'checked':''}><label for="t${t.id}">${esc(t.t)}</label><span class="due ${late?'late':''}">${late?'Overdue · ':''}${t.m===0?'On the day':'by '+fmtD(d)}</span><button class="x" data-del="tasks:${t.id}" aria-label="Delete">×</button></div>`}
 function checklist(){const ms=[...new Set(S.tasks.map(t=>t.m))].sort((a,b)=>b-a);const td=S.tasks.filter(t=>t.done).length;
 return `<h2>Checklist</h2><p class="lead">${td} of ${S.tasks.length} done. Due dates count back from your wedding date. Change the date on Overview and they all move.</p>
@@ -167,13 +184,17 @@ const ROLES=['Maid / matron of honour','Bridesmaid','Best man','Groomsman','Flow
 let who='';try{who=localStorage.getItem('w101who')||''}catch(e){}
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
 function party(){const P=S.party,em=P.map(p=>p.email).filter(Boolean),ph=P.map(p=>p.phone).filter(Boolean);
-return `<h2>Wedding party</h2><p class="lead">One place for the bridesmaids and groomsmen: announcements everyone can read, plus everyone's contact details, sizes and jobs. Anyone who can sign in to the app can see and post here.</p>
-<h3>Announcements</h3><form class="form" id="addPost"><div class="two"><input name="who" placeholder="Your name" value="${esc(who)}" required><span></span></div><textarea name="text" placeholder="e.g. Dress fitting moved to Sat 3pm at the boutique. Bring your shoes!" required></textarea><button>Post</button></form>
-${S.posts.length?S.posts.map(m=>`<div class="pin" style="padding:14px"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b>${esc(m.who)}</b><span class="note">${ago(m.at)}</span><button class="x" style="margin-left:auto" data-del="posts:${m.id}" aria-label="Delete">×</button></div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(m.text)}</p></div>`).join(''):'<div class="empty">No announcements yet. Post the first update: dates, dress codes, who brings what.</div>'}
+return `<h2>Wedding party</h2><p class="lead">Bridesmaids and groomsmen only ever see their own page, never the budget, guests or vendors. Choose what goes on it.</p>
+<div class="form"><b>What the wedding party can see</b>${SHL.map(([k,l])=>`<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-sh="${k}" ${S.share[k]?'checked':''}>${l}</label>`).join('')}<span class="note">Announcements are always shared. Changes reach their page when you save.</span></div>
+${postBlock()}
 <h3>People</h3><form class="form" id="addPP"><div class="two"><input name="n" placeholder="Name" required><select name="role">${ROLES.map(r=>`<option>${r}</option>`).join('')}</select><input name="phone" type="tel" placeholder="Phone"><input name="email" type="email" placeholder="Email"></div><button>Add person</button></form>
 ${P.length?`<p style="display:flex;gap:8px;flex-wrap:wrap">${em.length?`<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="mailto:?bcc=${encodeURIComponent(em.join(','))}&subject=${encodeURIComponent('Wedding update')}">Email everyone</a>`:''}${ph.length?`<button class="chip" id="copyPh">Copy all phone numbers</button>`:''}</p>`+P.map(p=>`<div class="row"><input class="w" data-e="party:${p.id}:n" value="${esc(p.n)}" aria-label="Name"><select data-e="party:${p.id}:role" aria-label="Role">${ROLES.map(r=>`<option ${p.role===r?'selected':''}>${r}</option>`).join('')}</select><input type="tel" data-e="party:${p.id}:phone" value="${esc(p.phone)}" placeholder="Phone"><input type="email" data-e="party:${p.id}:email" value="${esc(p.email)}" placeholder="Email"><input data-e="party:${p.id}:size" value="${esc(p.size)}" placeholder="Outfit size"><input class="w" data-e="party:${p.id}:jobs" value="${esc(p.jobs)}" placeholder="Jobs, e.g. rings, speech, guest book"><label class="s" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-e="party:${p.id}:paid" ${p.paid?'checked':''}>Outfit paid</label>${p.phone?`<a class="s" href="sms:${esc(p.phone.replace(/[^\d+]/g,''))}" style="color:var(--acc)">Text</a>`:''}<button class="x s" data-del="party:${p.id}" aria-label="Delete">×</button></div>`).join(''):'<div class="empty">Add your bridesmaids and groomsmen to keep sizes, jobs and contacts together.</div>'}`}
 const V={home,checklist,budget,guests,vendors,inspo,day,party};
-function render(){const f=document.activeElement&&document.activeElement.id;const td=S.tasks.filter(t=>t.done).length,spent=S.cats.reduce((s,c)=>s+(+c.act||0),0),dl=daysLeft();
+function render(){const f=document.activeElement&&document.activeElement.id;
+if(!ready){$('#app').innerHTML='<p style="padding:40px;text-align:center">Loading your wedding planner…</p>';return}
+if(role==='none'){$('#app').innerHTML=`<main><h2>Not on the list yet</h2><p class="lead">${esc(me)} can sign in but is not on the wedding members list. Ask the bride to add this email in Supabase.</p><button class="ghost" id="signOut">Sign out</button></main>`;return}
+if(role==='party'){$('#app').innerHTML=partyOnly();if(msg)status(msg,true);if(f&&document.getElementById(f))document.getElementById(f).focus();return}
+const td=S.tasks.filter(t=>t.done).length,spent=S.cats.reduce((s,c)=>s+(+c.act||0),0),dl=daysLeft();
 $('#app').innerHTML=`<header class="hero"><div class="inv">${rings(td/(S.tasks.length||1),spent/(S.budget||1))}<h1 class="names">${esc(S.names)}</h1><div class="date">${wd().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
 <div class="big" style="margin-top:12px">${dl>0?dl:dl===0?'Today':'Married'}</div><div class="note">${dl>0?'days to go':dl===0?'is the day!':'congratulations'}</div>
 <div class="legend"><span><b>${Math.round(td/(S.tasks.length||1)*100)}%</b> checklist (gold ring)</span><span><b>${Math.round(spent/(S.budget||1)*100)}%</b> budget spent (rose ring)</span></div></div></header>
@@ -182,7 +203,8 @@ if(msg)status(msg,true);if(f&&document.getElementById(f))document.getElementById
 function route(){const h=location.hash.slice(1);tab=V[h]?h:'home';render()}
 const find=(l,id)=>S[l].find(x=>x.id===id);
 document.addEventListener('change',e=>{const t=e.target;
-if(t.dataset.s){const v=t.value;change(()=>{S[t.dataset.s]=t.dataset.s==='budget'?+v||0:v})}
+if(t.dataset.sh){const k=t.dataset.sh;change(()=>{S.share[k]=t.checked})}
+else if(t.dataset.s){const v=t.value;change(()=>{S[t.dataset.s]=t.dataset.s==='budget'?+v||0:v})}
 else if(t.dataset.tick)change(()=>{find('tasks',t.dataset.tick).done=t.checked});
 else if(t.dataset.e){const[l,id,k]=t.dataset.e.split(':'),v=t.type==='checkbox'?t.checked:t.type==='number'?+t.value||0:t.value;change(()=>{const o=find(l,id);if(o)o[k]=v})}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.name==='img'&&t.files[0]){try{setImg(await shrink(t.files[0]))}catch(x){status('That image could not be read',false)}}});
@@ -190,6 +212,8 @@ document.addEventListener('paste',async e=>{if(!$('#prev'))return;const it=[...(
 document.addEventListener('input',e=>{if(e.target.id==='gq'){gq=e.target.value;render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-pf]');if(!b)return;
 if(b.id==='undo')return undo();
+if(b.id==='signOut'&&client){client.auth.signOut().then(()=>location.reload());return}
+if(b.dataset.dpost){const id=b.dataset.dpost;if(sb)sb.from('posts').delete().eq('id',id).then(({error})=>{if(error)status('Could not delete',false);else loadPosts()});else change(()=>{S.posts=S.posts.filter(x=>x.id!==id)});return}
 if(b.dataset.del){const[l,id]=b.dataset.del.split(':');change(()=>{S[l]=S[l].filter(x=>x.id!==id)});status('Deleted',true)}
 if(b.dataset.pf){pinF=b.dataset.pf;render()}
 if(b.id==='addCat')change(()=>S.cats.push({id:uid(),n:'New category',est:0,act:0,paid:false}));
@@ -199,7 +223,7 @@ if(b.id==='copyPh')navigator.clipboard.writeText(S.party.filter(p=>p.phone).map(
 if(b.id==='copyD'){const txt=[...S.day].sort((a,b)=>a.time.localeCompare(b.time)).map(x=>x.time+'  '+x.w).join('\n');navigator.clipboard.writeText(S.names+' — '+S.date+'\n\n'+txt).then(()=>status('Schedule copied',false),()=>status('Copy blocked by the browser',false))}});
 function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.65))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
-if(f.id==='addPost'){who=d.who.trim();try{localStorage.setItem('w101who',who)}catch(e){}change(()=>S.posts.unshift({id:uid(),who,text:d.text.trim(),at:Date.now()}))}
+if(f.id==='addPost'){who=d.who.trim();try{localStorage.setItem('w101who',who)}catch(e){}if(sb){const {error}=await sb.from('posts').insert({who,body:d.text.trim()});if(error){status('Could not post: '+error.message,false);return}f.reset();loadPosts();status('Posted',false)}else change(()=>S.posts.unshift({id:uid(),who,text:d.text.trim(),at:Date.now()}))}
 if(f.id==='addPP')change(()=>S.party.push({id:uid(),n:d.n.trim(),role:d.role,phone:d.phone||'',email:d.email||'',size:'',jobs:'',paid:false}));
 if(f.id==='addTask')change(()=>S.tasks.push({id:uid(),t:d.t.trim(),m:+d.m,done:false}));
 if(f.id==='addG'){const ns=d.n.split('\n').map(s=>s.trim()).filter(Boolean);change(()=>ns.forEach(n=>S.guests.push({id:uid(),n,side:d.side,rsvp:'Not sent',meal:'',plus:false})))}
@@ -210,9 +234,15 @@ change(()=>S.pins.unshift({id:uid(),u:(d.u||'').trim(),cat,note:d.note||'',img})
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});route();
 const sh=new URLSearchParams(location.search);if(sh.has('url')||sh.has('text')){const txt=(sh.get('url')||'')+' '+(sh.get('text')||'')+' '+(sh.get('title')||''),u=(txt.match(/https?:\/\/\S+/)||[''])[0];history.replaceState(null,'',location.pathname+'#home');tab='home';render();const q=$('#addQ');if(q){q.u.value=u;q.note.value=(sh.get('title')||'').slice(0,120);q.scrollIntoView();status('Shared link ready. Add a screenshot or tap Save idea',true)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-(async()=>{const cfg=window.WEDDING_CONFIG||{};if(!window.supabase||!cfg.supabaseUrl)return;
-sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});
-const {data:{session}}=await sb.auth.getSession();
-if(!session){const L=$('#login'),cl=sb;sb=null;L.hidden=false;$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lMsg').textContent='Signing in…';const {error}=await cl.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});if(error){$('#lMsg').textContent=/invalid/i.test(error.message)?'Wrong email or password.':'Could not sign in. Check your connection.';return}location.reload()});return}
-await pull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})})();
+(async()=>{const cfg=window.WEDDING_CONFIG||{};if(!cfg.supabaseUrl)return;
+const fail=t=>{ready=true;role='owner';sb=null;render();status(t,true)};
+if(!window.supabase)return fail('Could not reach the online database. Showing this phone\'s copy');
+client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});
+const {data:{session}}=await client.auth.getSession();
+if(!session){$('#login').hidden=false;$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lMsg').textContent='Signing in…';const {error}=await client.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});if(error){$('#lMsg').textContent=/invalid/i.test(error.message)?'Wrong email or password.':'Could not sign in. Check your connection.';return}location.reload()});return}
+me=(session.user.email||'').toLowerCase();const {data:m,error}=await client.from('members').select('role').maybeSingle();
+if(error)return fail('Could not check your access: '+error.message);
+ready=true;if(!m){role='none';render();return}
+role=m.role==='owner'?'owner':'party';sb=client;if(role==='party')try{localStorage.removeItem('w101')}catch(e){}
+render();await pull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});setInterval(()=>{if(!document.hidden&&!timer)loadPosts()},60000)})();
 }</script></body></html>

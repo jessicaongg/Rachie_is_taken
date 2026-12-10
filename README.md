@@ -7,7 +7,15 @@ A wedding planner that installs on your phone: countdown, month-by-month checkli
 - **Android:** once installed, Wedding 101 appears in the Share menu of TikTok, Instagram and Chrome. Sharing a post opens the app with the link ready to save.
 - **iPhone:** copy the link in TikTok / Instagram, open Wedding 101, paste it in "Save an idea".
 
-## Storage
+## Storage and who sees what
 
 - With `config.js` left empty, the plan is saved on each phone only.
-- To share one plan between phones, create a free Supabase project, run `supabase-setup.sql` in its SQL Editor (with your real emails), create a login for each person under Authentication → Users, then put the project URL and publishable key in `config.js`.
+- With Supabase connected (see `supabase-setup.sql`):
+  - **owner** (the bride, plus any co-planner she trusts): sees and edits everything.
+  - **party** (bridesmaids, groomsmen): sees only the Wedding party page (announcements, plus whatever the bride ticks under "What the wedding party can see"). The database itself blocks them from the budget, guests, vendors and checklist.
+
+### Supabase setup
+1. supabase.com → New project (free).
+2. SQL Editor → paste `supabase-setup.sql` → change the example emails and roles → Run.
+3. Authentication → Users → Add user → email + password, tick "Auto Confirm User", for each person.
+4. Project Settings → API: copy the Project URL and the publishable (anon) key into `config.js`. Never use the secret / service_role key.
